@@ -1,0 +1,1607 @@
+\documentclass[a4paper,12pt]{report}
+
+%=========================================================
+% Packages (ordre corrigé)
+%=========================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{setspace}
+\usepackage{ragged2e}
+\usepackage{tocloft}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{listings}
+\usepackage{amsmath}
+
+%=========================================================
+% Définition des couleurs
+%=========================================================
+\definecolor{myblue}{RGB}{31,56,100}
+
+%=========================================================
+% Package pour les liens hypertextes
+%=========================================================
+\usepackage[colorlinks=true, linkcolor=myblue, urlcolor=blue, citecolor=blue]{hyperref}
+\hypersetup{
+    pdftitle={Mémoire PFE - SRM},
+    pdfauthor={Mohammed BOUHADDOU},
+    pdfsubject={Prévision de la consommation électrique},
+    pdfkeywords={IA, Machine Learning, Deep Learning}
+}
+
+%=========================================================
+% Styles TikZ
+%=========================================================
+\tikzset{
+    llm/.style={
+        rectangle, draw=black, fill=black!5, rounded corners=4pt,
+        minimum width=3.4cm, minimum height=1.2cm, line width=1pt,
+        font=\sffamily\small\bfseries
+    },
+    dispatch/.style={}
+}
+
+%=========================================================
+% Listings pour le code
+%=========================================================
+\lstset{
+    basicstyle=\ttfamily\scriptsize,
+    breaklines=true,
+    frame=single,
+    backgroundcolor=\color{black!5},
+    numbers=left,
+    numberstyle=\tiny,
+    keywordstyle=\color{myblue}\bfseries,
+    commentstyle=\color{gray},
+    stringstyle=\color{red!60},
+}
+
+%=========================================================
+% Document principal
+%=========================================================
+\begin{document}
+
+%=========================================================
+% Page de garde
+%=========================================================
+\begin{titlepage}
+\thispagestyle{empty}
+
+\begin{center}
+
+\begin{minipage}{0.20\textwidth}
+\centering
+\includegraphics[height=3cm]{images/logo/logo_srm.jpg}
+\end{minipage}
+\hfill
+\begin{minipage}{0.55\textwidth}
+\centering
+{\Large\bfseries UNIVERSITÉ IBN TOFAIL}\\[0.15cm]
+{\large Faculté des Sciences}\\[0.15cm]
+{\large Département d'Informatique}
+\end{minipage}
+\hfill
+\begin{minipage}{0.20\textwidth}
+\centering
+\includegraphics[height=3cm]{images/logo/logo_ibn.png}
+\end{minipage}
+
+\vspace{1.7cm}
+
+{\Large\bfseries Mémoire de Projet de Fin d'Études}
+
+\vspace{0.3cm}
+
+{\large Présenté en vue de l'obtention du diplôme de}
+
+\vspace{0.5cm}
+
+{\LARGE\bfseries Master Ingénierie des Systèmes Intelligents}
+\vspace{1cm}
+
+{\large\bfseries Sujet}
+
+\vspace{0.3cm}
+
+\noindent\rule{\textwidth}{0.8pt}
+
+\vspace{0.35cm}
+
+{\LARGE\bfseries
+Développement d'un Système Intelligent\\[0.25cm]
+pour la Prévision et la Prédiction\\[0.25cm]
+de la Consommation Électrique\\[0.25cm]
+au sein de la Société Régionale Multiservices\\[0.25cm](SRM)
+}
+
+\vspace{0.35cm}
+
+\noindent\rule{\textwidth}{0.8pt}
+
+\vspace{1.1cm}
+
+{\large\textbf{Réalisé par}}\\[0.2cm]
+{\Large\textit{M. BOUHADDOU Mohammed}}
+
+\vspace{0.8cm}
+
+{\large\textit{Soutenu le \underline{\hspace{3cm}} devant le jury composé de :}}
+
+\vspace{0.6cm}
+
+{\large\bfseries Membres du jury}
+
+\vspace{0.35cm}
+
+\renewcommand{\arraystretch}{1.5}
+
+\begin{tabular}{p{7cm}p{4cm}>{\itshape}p{4cm}}
+Pr. CHOUKRI Ali       & FSK & Encadrant \\
+Pr. SADIQ Abdelalim   & FSK & Examinateur \\
+Pr. SOUHAR Abdelghani & FSK & Examinateur \\
+\end{tabular}
+
+\vspace{0.70cm}
+
+{\Large\bfseries Année Universitaire 2025--2026}
+
+\end{center}
+
+\end{titlepage}
+
+%=========================================================
+% Dédicace
+%=========================================================
+\cleardoublepage
+\thispagestyle{empty}
+
+\begin{center}
+    {\Huge\bfseries Dédicace}
+\end{center}
+
+\vspace{1.5cm}
+
+\begin{flushleft}
+\itshape
+
+Je dédie ce modeste travail,
+
+\vspace{0.8cm}
+
+À mes très chers parents,
+
+En témoignage de mon profond amour, de ma sincère gratitude et de mon immense reconnaissance pour tous les sacrifices qu'ils ont consentis afin de m'offrir les meilleures conditions d'études. Leur soutien inconditionnel, leurs encouragements constants et leurs prières ont été une source de motivation tout au long de mon parcours académique.
+
+\vspace{0.8cm}
+
+À toute ma famille,
+
+Pour leur affection, leur confiance, leur patience et leur soutien permanent.
+
+\vspace{0.8cm}
+
+À mes enseignants,
+
+Pour la qualité de leur enseignement, leurs précieux conseils, leur disponibilité et leur accompagnement tout au long de ma formation.
+
+\vspace{0.8cm}
+
+À mes amis,
+
+Pour leur soutien, leur amitié sincère et tous les moments de partage qui ont rendu ce parcours plus agréable.
+
+\vspace{0.8cm}
+
+Enfin, à toutes les personnes qui, de près ou de loin, ont contribué à la réalisation de ce mémoire.
+
+\vspace{1cm}
+
+Que ce travail soit l'expression de ma profonde reconnaissance et de mon sincère respect.
+
+\end{flushleft}
+
+\vfill
+
+\begin{flushright}
+\textbf{\textit{\large Mohammed Bouhaddou}}\\[0.3cm]
+\end{flushright}
+
+%=========================================================
+% Remerciements
+%=========================================================
+\cleardoublepage
+\thispagestyle{empty}
+\phantomsection
+\chapter*{Remerciements}
+\addcontentsline{toc}{chapter}{Remerciements}
+
+\onehalfspacing
+
+Je tiens tout d'abord à exprimer ma profonde gratitude à Dieu, le Tout-Puissant, de m'avoir accordé la santé, la force, le courage et la persévérance nécessaires pour mener à bien ce travail.
+
+J'adresse mes plus sincères remerciements à mon coordinateur de Master et encadrant académique, \textbf{M. Ali CHOUKRI}, pour son accompagnement, sa disponibilité, ses précieux conseils, son soutien constant ainsi que la confiance qu'il m'a accordée tout au long de ce stage. Ses orientations, son expertise et ses encouragements ont été d'une grande valeur dans la réalisation de ce travail.
+
+J'exprime ensuite ma profonde gratitude à \textbf{Mme Fatima Guennouni}, Directrice Générale de la Société Régionale Multiservices (SRM), pour m'avoir accordé l'opportunité d'effectuer ce stage au sein de cet établissement. Je la remercie sincèrement pour sa confiance et pour les excellentes conditions d'accueil qui m'ont permis d'évoluer dans un environnement professionnel particulièrement enrichissant.
+
+J'adresse également mes sincères remerciements à \textbf{M. Hassouni Abdelmoncef}, Directeur du Département Informatique, pour son accueil, sa confiance ainsi que les moyens mis à ma disposition afin de mener à bien ce projet dans les meilleures conditions.
+
+Je tiens à exprimer ma profonde reconnaissance à mon encadrante professionnelle, \textbf{Mme Elmakrouz Sanaa}, pour son accompagnement, sa disponibilité, son écoute, sa bienveillance, ses conseils avisés et son suivi tout au long de cette période de stage. Son professionnalisme, son expertise et ses orientations ont constitué une véritable source d'inspiration et d'apprentissage.
+
+Je remercie chaleureusement l'ensemble du personnel de la Société Régionale Multiservices (SRM), et plus particulièrement les collaborateurs du Département Informatique, pour leur accueil, leur disponibilité, leur esprit de collaboration ainsi que leur soutien durant toute cette expérience. Les échanges avec les différentes équipes ont largement contribué à enrichir mes compétences tant sur le plan technique que professionnel.
+
+Enfin, j'adresse mes sincères remerciements à l'ensemble des enseignants du Master \textbf{Ingénierie des Systèmes Intelligents} de l'Université Ibn Tofaïl pour la qualité de leur enseignement, leur disponibilité ainsi que les connaissances scientifiques et techniques qu'ils m'ont transmises tout au long de mon parcours universitaire. Leur engagement et leur dévouement ont largement contribué à ma formation et à la réalisation de ce travail.
+
+\vfill
+
+%=========================================================
+% Résumé
+%=========================================================
+\cleardoublepage
+\thispagestyle{empty}
+\phantomsection
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+
+\vspace{0.5cm}
+
+\begin{spacing}{1.5}
+\justifying
+
+Ce mémoire présente la conception et le développement d'un système intelligent destiné à la prévision et à la prédiction de la consommation électrique des clients de la Société Régionale Multiservices (SRM). L'objectif principal est d'exploiter les données historiques de consommation afin d'anticiper les besoins énergétiques, d'améliorer la prise de décision et d'optimiser la gestion du réseau électrique.
+
+Le système proposé repose sur une architecture moderne intégrant des techniques d'intelligence artificielle, de Machine Learning, de Deep Learning et d'analyse de données. Les données de consommation sont collectées, nettoyées, transformées et enrichies à l'aide de variables temporelles, comportementales et environnementales afin de produire un jeu de données adapté à l'entraînement des modèles prédictifs.
+
+Plusieurs modèles de prévision sont étudiés, entraînés et comparés afin d'identifier ceux offrant les meilleures performances en matière de précision, de robustesse et de capacité de généralisation. Une plateforme web intelligente a également été développée pour permettre la visualisation interactive des données, le suivi de la consommation électrique des clients, l'analyse des tendances ainsi que la génération automatique de prévisions à court, moyen et long terme.
+
+Les résultats obtenus montrent que l'utilisation des techniques d'intelligence artificielle permet d'améliorer significativement la qualité des prévisions de consommation électrique. Le système développé constitue ainsi un véritable outil d'aide à la décision permettant à la SRM d'optimiser la planification énergétique, d'améliorer la gestion de son réseau électrique et de renforcer la qualité des services proposés aux usagers.
+
+\end{spacing}
+
+\vspace{0.8cm}
+
+\noindent
+\textbf{Mots-clés :} Intelligence Artificielle, Machine Learning, Prévision, Prédiction, Consommation électrique, Séries temporelles, Analyse de données, Système intelligent, Société Régionale Multiservices (SRM).
+
+%=========================================================
+% Abstract
+%=========================================================
+\cleardoublepage
+\thispagestyle{empty}
+\phantomsection
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+\vspace{0.5cm}
+
+\begin{spacing}{1.5}
+\justifying
+
+This thesis presents the design and development of an intelligent system dedicated to forecasting and predicting the electricity consumption of customers of the Regional Multi-Services Company (SRM). The main objective is to exploit historical electricity consumption data in order to anticipate future energy demand, support decision-making, and improve the management of the electrical distribution network.
+
+The proposed solution is based on a modern architecture integrating Artificial Intelligence, Machine Learning, Deep Learning, and Data Analytics techniques. Consumption data are collected, cleaned, transformed, and enriched using temporal, behavioral, and environmental features before being used to train predictive models.
+
+Several forecasting models are implemented, trained, and evaluated to identify the most accurate and reliable approach. In addition, an intelligent web platform has been developed to provide interactive data visualization, customer consumption monitoring, trend analysis, and automatic generation of short-, medium-, and long-term forecasts.
+
+The experimental results demonstrate that Artificial Intelligence techniques significantly improve the accuracy of electricity consumption forecasting. The developed system represents an effective decision-support tool that enables SRM to optimize energy planning, enhance network management, and improve the quality of services provided to its customers.
+
+\end{spacing}
+
+\vspace{0.8cm}
+
+\noindent
+\textbf{Keywords:} Artificial Intelligence, Machine Learning, Deep Learning, Electricity Consumption Forecasting, Prediction, Time Series, Data Analytics, Intelligent System, Regional Multi-Services Company (SRM).
+
+%=========================================================
+% Table des matières
+%=========================================================
+\cleardoublepage
+\thispagestyle{empty}
+
+\renewcommand{\contentsname}{Table des matières}
+\tableofcontents
+
+\cleardoublepage
+
+%=========================================================
+% Liste des figures
+%=========================================================
+\phantomsection
+\renewcommand{\listfigurename}{Liste des figures}
+\listoffigures
+\addcontentsline{toc}{chapter}{Liste des figures}
+
+\cleardoublepage
+
+%=========================================================
+% Liste des tableaux
+%=========================================================
+\phantomsection
+\renewcommand{\listtablename}{Liste des tableaux}
+\listoftables
+\addcontentsline{toc}{chapter}{Liste des tableaux}
+
+%=========================================================
+% Introduction générale
+%=========================================================
+\cleardoublepage
+\phantomsection
+\chapter*{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
+
+\onehalfspacing
+\justifying
+
+Dans un contexte marqué par l'augmentation continue de la demande en énergie et par les impératifs de la transformation numérique, les entreprises de distribution d'électricité sont confrontées au défi majeur d'optimiser la gestion de leurs réseaux tout en garantissant un service de qualité à leurs usagers. La Société Régionale Multiservices Rabat-Salé-Kénitra (SRM-RSK), chargée de la distribution de l'eau potable, de l'électricité et de la gestion de l'assainissement liquide dans la région Rabat-Salé-Kénitra, dispose d'un volume important de données historiques de consommation électrique qui, exploitées efficacement, peuvent constituer un levier stratégique pour l'amélioration de la planification énergétique et la prise de décision.
+
+Cependant, l'exploitation de ces données demeure essentiellement descriptive et ne permet pas d'anticiper les évolutions futures de la consommation. Cette limite rend difficile la détection précoce des anomalies de consommation, l'estimation fiable des besoins énergétiques et l'optimisation de l'allocation des ressources. Face à ces enjeux, le présent projet de fin d'études a pour objectif de concevoir et de développer un système intelligent capable d'analyser les données historiques de consommation, d'identifier les tendances et les comportements de consommation, et de produire des prévisions précises à différents niveaux de granularité.
+
+La solution proposée s'appuie sur un ensemble de techniques d'intelligence artificielle et de Machine Learning, notamment les méthodes de régression avancées (XGBoost, LightGBM), les algorithmes de détection d'anomalies (Isolation Forest, Local Outlier Factor) et les modèles de séries temporelles (Prophet). Le système intègre une chaîne complète de traitement comprenant la collecte et le nettoyage des données, l'enrichissement par des sources externes (données météorologiques, calendrier religieux), l'ingénierie des caractéristiques, l'entraînement et l'optimisation des modèles, ainsi que leur évaluation rigoureuse.
+
+Le présent mémoire est structuré en cinq chapitres. Le premier chapitre présente la SRM-RSK, son organisation et le contexte du stage. Le deuxième chapitre exposes le cadre du projet, la problématique et la solution proposée. Le troisième chapitre décrit l'architecture du système et les choix technologiques retenus. Le quatrième chapitre détaille l'implémentation du pipeline de données, du Feature Engineering et des modèles de Machine Learning. Enfin, le cinquième chapitre présente les résultats expérimentaux, l'analyse comparative des modèles et l'interprétation des performances obtenues.
+
+%=========================================================
+% Chapitre 1 : Présentation de l'entreprise
+%=========================================================
+\chapter{Présentation de l'entreprise}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+Ce chapitre présente le cadre professionnel dans lequel s'inscrit ce stage. Il introduit la Société Régionale Multiservices Rabat-Salé-Kénitra (SRM-RSK), ses principales missions, son organisation interne ainsi que le contexte du projet réalisé. Il décrit également la direction d'accueil et le système d'information utilisé, notamment les données de consommation électrique exploitées pour le développement du système intelligent de prévision et de prédiction.
+
+\section{Présentation de la Société Régionale Multiservices Rabat-Salé-Kénitra}
+
+Créée le \textbf{1\textsuperscript{er} juin 2025}, la \textbf{Société Régionale Multiservices Rabat-Salé-Kénitra (SRM-RSK)} est une entreprise publique chargée de la distribution de l'eau potable, de l'électricité et de la gestion de l'assainissement liquide dans la région Rabat-Salé-Kénitra. Sa mission est d'assurer des services publics modernes, performants et durables au bénéfice des citoyens.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.25\textwidth]{images/logo/logo_srm.jpg}
+    \caption{Logo de la Société Régionale Multiservices (SRM-RSK)}
+    \label{fig:logo_srm}
+\end{figure}
+
+\newpage
+
+\section{Fiche technique de l'entreprise}
+
+\begin{table}[!htbp]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|p{5cm}|p{9cm}|}
+\hline
+\textbf{Dénomination} & Société Régionale Multiservices Rabat-Salé-Kénitra (SRM-RSK) \\ \hline
+\textbf{Date de création} & 1\textsuperscript{er} juin 2025 \\ \hline
+\textbf{Cadre législatif} & Loi n°83-21 relative aux Sociétés Régionales Multiservices \\ \hline
+\textbf{Siège social} & 20, Rue Annadoura, Hay Riad, Secteur 9, Lot 20, Rabat, Maroc \\ \hline
+\textbf{Téléphone} & 05 37 56 32 76 / 05 37 56 30 16 \\ \hline
+\textbf{Centre d'appels} & 080 1000 800 \\ \hline
+\textbf{Adresse e-mail} & \texttt{contact@srm-rsk.ma} \\ \hline
+\textbf{Secteurs d'activité} &
+\begin{minipage}[t]{8cm}
+\begin{itemize}[leftmargin=*,nosep]
+\item Distribution de l'eau potable
+\item Distribution de l'électricité
+\item Gestion de l'assainissement liquide
+\end{itemize}
+\end{minipage} \\ \hline
+\textbf{Zone d'intervention} & Région Rabat-Salé-Kénitra \\ \hline
+\end{tabular}
+\caption{Fiche technique de la SRM-RSK}
+\label{tab:fiche_srm}
+\end{table}
+
+\section{Missions de la SRM-RSK}
+
+La SRM-RSK assure plusieurs missions essentielles afin de garantir un service public de qualité sur l'ensemble de son territoire d'intervention. Ses principales missions sont les suivantes :
+
+\begin{itemize}
+    \item Assurer la distribution continue de l'eau potable.
+    \item Garantir la distribution de l'électricité dans le respect des exigences de qualité et de sécurité.
+    \item Exploiter et gérer les réseaux d'assainissement liquide.
+    \item Moderniser les infrastructures et améliorer les performances des réseaux.
+    \item Garantir un accès équitable aux services publics essentiels.
+    \item Assurer une gestion durable des ressources en eau et en énergie.
+    \item Accompagner la transition écologique et le développement durable de la région.
+\end{itemize}
+
+\newpage
+
+\section{Structure organisationnelle et cadre du stage}
+
+\subsection{Organisation de la SRM-RSK}
+
+La Société Régionale Multiservices Rabat-Salé-Kénitra (SRM-RSK) adopte une organisation hiérarchique permettant d'assurer une gestion efficace de l'ensemble de ses activités. Sa structure repose sur plusieurs directions fonctionnelles et opérationnelles qui collaborent afin de garantir la continuité et la qualité des services de distribution de l'eau potable, de l'électricité et de l'assainissement liquide.
+
+L'organigramme ci-dessous présente la structure organisationnelle générale de la SRM-RSK ainsi que les principales directions qui composent l'entreprise.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=1.1\textwidth]{organigramme_srm.png}
+    \caption{Organigramme général de la Société Régionale Multiservices Rabat-Salé-Kénitra (SRM-RSK)}
+    \label{fig:organigramme_srm}
+\end{figure}
+
+\newpage
+
+\subsection{Direction d'accueil}
+
+Mon stage de fin d'études s'est déroulé au sein de la \textbf{Direction de la Transformation Digitale et des Systèmes d'Information (DTDSI)}, une direction stratégique chargée de la transformation numérique de l'entreprise ainsi que de la conception, du déploiement et de l'exploitation des systèmes d'information.
+
+Cette direction assure notamment la gestion des infrastructures informatiques, des réseaux, des bases de données, des applications métiers, de la cybersécurité ainsi que des projets de digitalisation visant à améliorer la performance et la qualité des services offerts par la SRM-RSK.
+
+L'organigramme suivant présente l'organisation interne de la Direction de la Transformation Digitale et des Systèmes d'Information.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{organigrame_dsi.png}
+    \caption{Organigramme de la Direction de la Transformation Digitale et des Systèmes d'Information}
+    \label{fig:organigramme_dtdsi}
+\end{figure}
+
+\subsection{Division d'affectation et rôle durant le stage}
+
+Le stage a été effectué au sein de la \textbf{Division des Systèmes d'Information Géographique (SIG)}, relevant de la Direction de la Transformation Digitale et des Systèmes d'Information. Il a porté sur le développement d'un système intelligent de prévision et de prédiction de la consommation électrique, exploitant les données historiques afin de fournir des prévisions fiables et des indicateurs d'aide à la décision.
+
+\newpage
+
+\section{Le système d'information de la SRM-RSK}
+
+\subsection{Architecture du système d'information}
+
+Le système d'information de la SRM-RSK repose sur une architecture modulaire et évolutive, conçue pour supporter l'ensemble des processus métiers de l'entreprise. Il intègre plusieurs composants interconnectés :
+
+\begin{itemize}
+    \item \textbf{Applications métiers} : systèmes de gestion de la clientèle, de facturation, de gestion des réseaux et de maintenance.
+    \item \textbf{Bases de données} : entrepôt de données centralisé regroupant les informations relatives aux abonnés, aux consommations, aux infrastructures et aux opérations de terrain.
+    \item \textbf{Infrastructure réseau} : réseau sécurisé reliant les différents sites et agences de la région.
+    \item \textbf{Systèmes d'information géographique (SIG)} : outils de cartographie et de géolocalisation des réseaux et des équipements.
+\end{itemize}
+
+\subsection{Les données de consommation électrique}
+
+Les données de consommation électrique, issues des relevés des compteurs et centralisées dans le système d'information de la SRM-RSK, constituent la principale source de notre projet. Elles regroupent les historiques de consommation, les données de facturation, les informations temporelles ainsi que les caractéristiques des abonnés. Leur exploitation par des techniques d'intelligence artificielle permet de réaliser des prévisions fiables et d'améliorer la gestion du réseau électrique.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.90\textwidth]{facture.png}
+    \caption{Exemple d'une facture de consommation électrique de la SRM-RSK}
+    \label{fig:facture_srmrsk}
+\end{figure}
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+Ce premier chapitre a permis de présenter la Société Régionale Multiservices Rabat-Salé-Kénitra (SRM-RSK), ses missions, son organisation ainsi que son système d'information. Nous avons également détaillé le contexte du stage, en mettant l'accent sur la direction d'accueil et la division SIG au sein de laquelle ce projet a été développé.
+
+La compréhension de l'environnement professionnel et des données disponibles constitue une étape fondamentale pour la suite de ce travail. Le prochain chapitre sera consacré à l'état de l'art des techniques de prévision de la consommation électrique, en explorant les approches statistiques traditionnelles et les méthodes basées sur l'intelligence artificielle.
+
+%=========================================================
+% Chapitre 2 : Cadre du projet
+%=========================================================
+\chapter{Cadre du projet}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+Ce chapitre présente le cadre général dans lequel s'inscrit ce projet de fin d'études réalisé au sein de la Société Régionale Multiservices (SRM). Il introduit le contexte du projet, la problématique liée à la prévision et à la prédiction de la consommation électrique, ainsi que la solution proposée basée sur les techniques d'intelligence artificielle et de Machine Learning. Enfin, il expose les objectifs poursuivis et les différentes étapes qui guideront la réalisation de ce système intelligent.
+
+\section{Présentation générale du projet}
+
+Dans le contexte de la transformation digitale et de l'évolution des technologies de l'intelligence artificielle, les entreprises de distribution d'énergie sont amenées à exploiter efficacement les données dont elles disposent afin d'améliorer leurs performances opérationnelles et la qualité des services proposés. La Société Régionale Multiservices (SRM), en charge de la distribution de l'électricité, de l'eau potable et de l'assainissement liquide, génère quotidiennement un volume important de données relatives à la consommation électrique de ses abonnés. Ces données constituent une ressource stratégique permettant d'obtenir une meilleure compréhension des comportements de consommation et d'anticiper les besoins futurs.
+
+Dans ce contexte, le présent projet a pour objectif de concevoir et de développer un système intelligent dédié à la prévision et à la prédiction de la consommation électrique. La solution proposée s'appuie sur les techniques d'intelligence artificielle et de Machine Learning afin d'exploiter les données historiques de consommation, les informations des abonnés ainsi que plusieurs facteurs influençant la demande énergétique. Elle vise à produire des prévisions fiables, des prédictions personnalisées et des indicateurs pertinents pour faciliter la prise de décision.
+
+\subsection{Définition de la problématique}
+
+La Société Régionale Multiservices (SRM) gère un volume important de données de consommation électrique provenant de milliers d'abonnés. Malgré la disponibilité de ces données, leur exploitation demeure principalement descriptive et ne permet pas d'anticiper efficacement les évolutions futures de la consommation.
+
+Cette situation limite la capacité de la SRM à prévoir les besoins énergétiques, à détecter rapidement les anomalies de consommation et à fournir des estimations fiables aux différents niveaux de décision (client, quartier et réseau global). Face à l'augmentation continue de la demande en énergie et aux enjeux de la transformation numérique, il devient indispensable de mettre en place une solution intelligente capable d'analyser les données historiques, d'identifier les tendances de consommation et de produire des prévisions précises afin d'améliorer la planification, l'exploitation du réseau électrique et la qualité des services offerts.
+
+\subsection{Solution Proposée}
+
+Pour répondre à cette problématique, nous proposons le développement d'un système intelligent basé sur les techniques de Machine Learning. La solution exploite les données historiques de consommation électrique, les informations des abonnés ainsi que plusieurs variables externes (conditions météorologiques, calendrier, saisons, jours fériés, etc.) afin de construire des modèles prédictifs performants.
+
+Le système intègre une chaîne complète de traitement comprenant la collecte et le nettoyage des données, l'ingénierie des caractéristiques (Feature Engineering), l'entraînement et l'optimisation des modèles de prédiction, ainsi que l'évaluation de leurs performances.
+
+À l'issue de ce processus, la plateforme permet de :
+\begin{itemize}
+    \item prévoir la consommation électrique future aux niveaux du client, du quartier et de l'ensemble de la SRM ;
+    \item prédire la consommation d'un client à partir de ses informations et de son historique ;
+    \item détecter les consommations anormales susceptibles de révéler des anomalies ou des situations inhabituelles ;
+    \item fournir des tableaux de bord interactifs facilitant le suivi des indicateurs de consommation et l'aide à la prise de décision.
+\end{itemize}
+
+Cette solution contribue ainsi à une meilleure anticipation des besoins énergétiques, à une gestion plus efficace du réseau électrique et au renforcement de la stratégie de transformation digitale de la SRM.
+
+\subsection{Méthodologie de travail}
+
+Afin d'assurer une réalisation progressive et organisée du projet, nous avons suivi une approche inspirée de la méthodologie Agile Scrum. Le projet a été structuré en plusieurs sprints répartis sur une période de six mois. Chaque sprint était consacré à un ensemble d'objectifs bien définis, permettant de planifier les différentes étapes de développement, de suivre régulièrement l'avancement des travaux et de valider progressivement les fonctionnalités développées. Cette organisation a également facilité l'identification des difficultés rencontrées et l'amélioration continue de la solution proposée.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|c|c|p{4cm}|p{7cm}|}
+\hline
+\textbf{Sprint} & \textbf{Durée} & \textbf{Objectif} & \textbf{Travaux réalisés} \\
+\hline
+Sprint 1 & 1 mois &
+Analyse et planification &
+Analyse des besoins de la SRM, étude de l'existant, compréhension des données disponibles, rédaction du cahier des charges, planification du projet et suivi d'une formation sur Oracle APEX afin de maîtriser l'environnement de développement de l'application. \\
+\hline
+Sprint 2 & 1 mois &
+Collecte et préparation des données &
+Collecte des données, nettoyage, traitement des valeurs manquantes, ingénierie des caractéristiques (\textit{Feature Engineering}) et enrichissement des données à l'aide des informations météorologiques et calendaires. \\
+\hline
+Sprint 3 & 3 mois &
+Développement des modèles d'IA &
+Conception, entraînement, comparaison et optimisation des modèles de Machine Learning (XGBoost, LightGBM et Random Forest), puis sélection du modèle offrant les meilleures performances. \\
+\hline
+Sprint 4 & 3 semaines &
+Développement de la plateforme &
+Développement de l'application, intégration du pipeline d'intelligence artificielle, conception des tableaux de bord, visualisation des prévisions et implémentation du chatbot intelligent. \\
+\hline
+Sprint 5 & 1 semaine &
+Intégration et optimisation &
+Intégration des différents modules, amélioration des performances, correction des anomalies et préparation de la phase de tests. \\
+\hline
+Sprint 6 & 1 semaine &
+Tests et validation &
+Réalisation des tests fonctionnels et techniques, validation des fonctionnalités développées, évaluation des modèles prédictifs et correction des anomalies détectées. Cette phase est actuellement en cours. \\
+\hline
+\end{tabular}
+\caption{Organisation du projet selon une approche Agile inspirée de Scrum}
+\label{tab:sprints}
+\end{table}
+
+\section{Analyse des besoins}
+
+L'analyse des besoins constitue une étape essentielle dans la réalisation du projet. Elle permet d'identifier les fonctionnalités attendues par les utilisateurs ainsi que les contraintes techniques et organisationnelles auxquelles le système doit répondre. Les besoins identifiés sont classés en deux catégories : les besoins fonctionnels et les besoins non fonctionnels.
+
+\subsection{Besoins fonctionnels}
+
+Le système intelligent développé doit permettre de répondre aux besoins fonctionnels suivants :
+
+\begin{itemize}
+    \item Authentifier les utilisateurs et gérer les accès selon les profils.
+    \item Importer les données de consommation électrique à partir de fichiers CSV.
+    \item Collecter, nettoyer et préparer automatiquement les données avant leur exploitation.
+    \item Enrichir les données grâce à des informations externes (conditions météorologiques, saisons, jours fériés, etc.).
+    \item Générer les variables nécessaires au processus de prédiction (\textit{Feature Engineering}).
+    \item Entraîner et comparer plusieurs modèles de Machine Learning afin de sélectionner le plus performant.
+    \item Prévoir la consommation électrique future aux niveaux du client, du quartier et de l'ensemble de la SRM.
+    \item Prédire la consommation d'un client à partir de ses informations et de son historique.
+    \item Détecter les consommations anormales pouvant révéler des anomalies.
+    \item Afficher les résultats sous forme de tableaux de bord interactifs et de graphiques.
+    \item Visualiser les données géographiquement à l'aide d'une carte interactive.
+    \item Permettre la consultation des indicateurs de performance des modèles d'intelligence artificielle.
+    \item Assister les utilisateurs à l'aide d'un chatbot intelligent.
+\end{itemize}
+
+\subsection{Besoins non fonctionnels}
+
+Outre les fonctionnalités attendues, le système doit satisfaire les exigences non fonctionnelles suivantes :
+
+\begin{itemize}
+    \item Assurer un temps de réponse rapide lors de l'exécution des prédictions et de l'affichage des résultats.
+    \item Garantir la fiabilité et la précision des modèles de Machine Learning.
+    \item Offrir une interface utilisateur intuitive, ergonomique et facile à utiliser.
+    \item Assurer la sécurité des données et le contrôle des accès aux différentes fonctionnalités.
+    \item Permettre l'évolutivité du système afin de faciliter l'ajout de nouvelles fonctionnalités ou de nouveaux modèles d'intelligence artificielle.
+    \item Garantir la maintenabilité grâce à une architecture modulaire et une bonne organisation du code.
+    \item Assurer la disponibilité et la robustesse de l'application face aux erreurs d'exécution.
+    \item Garantir la compatibilité avec les technologies utilisées par la SRM, notamment Oracle APEX et Oracle Database.
+\end{itemize}
+
+\section*{Synthèse et conclusion}
+\addcontentsline{toc}{section}{Synthèse et conclusion}
+
+Ce chapitre a présenté le cadre général du projet, la problématique liée à l'exploitation des données de consommation électrique et la solution proposée. L'analyse des besoins a permis d'identifier les fonctionnalités et les exigences auxquelles le système doit répondre. Le prochain chapitre sera consacré à l'architecture technique et aux choix technologiques retenus pour la réalisation de ce système intelligent.
+
+%=========================================================
+% Chapitre 3 : Architecture et choix technologiques
+%=========================================================
+\chapter{Architecture et choix technologiques}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+Ce chapitre présente l'architecture globale du système intelligent développé, les choix technologiques retenus ainsi que la modélisation des données. L'architecture a été conçue pour être modulaire, évolutive et performante, permettant ainsi d'intégrer efficacement les différents composants du pipeline de traitement de données et d'intelligence artificielle.
+
+\section{Architecture du système}
+
+Le système adopte une architecture client-serveur séparant clairement le frontend (interface utilisateur) du backend (logique métier et intelligence artificielle). L'architecture globale est présentée à la figure \ref{fig:architecture_systeme}.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.8cm and 0.4cm,
+    every node/.style={font=\sffamily, align=center},
+    frontend/.style={
+        rectangle, draw=black, fill=black!5, rounded corners=4pt,
+        minimum width=3.4cm, minimum height=1.2cm, line width=1pt,
+        font=\sffamily\small\bfseries
+    },
+    backend/.style={
+        rectangle, draw=black, fill=black!5, rounded corners=4pt,
+        minimum width=3.4cm, minimum height=1.2cm, line width=1pt,
+        font=\sffamily\small\bfseries
+    },
+    agent/.style={
+        rectangle, draw=black, fill=black!5, rounded corners=3pt,
+        minimum width=2.2cm, minimum height=0.8cm, line width=0.8pt,
+        font=\sffamily\scriptsize\bfseries
+    },
+    db/.style={
+        cylinder, draw=black, fill=black!5, shape border rotate=90,
+        minimum width=2cm, minimum height=0.8cm, line width=1pt,
+        font=\sffamily\scriptsize\bfseries, aspect=0.25
+    },
+    api/.style={
+        rectangle, draw=black, fill=black!5, rounded corners=3pt,
+        minimum width=2.5cm, minimum height=0.8cm, line width=0.8pt,
+        font=\sffamily\scriptsize\bfseries
+    },
+    arrow/.style={->, >=stealth, line width=0.8pt, draw=black}
+]
+
+% --- COUCHE PRINCIPALE (FRONTEND & BACKEND) ---
+\node[frontend] (react) {Oracle Apex\\[0.05cm]\normalfont\tiny Oracle JET Charts $\cdot$ Leaflet};
+\node[backend, right=3.5cm of react] (fastapi) {FastAPI\\[0.05cm]\normalfont\tiny Python 3.11};
+
+% --- COUCHE EXTERNE (HAUT) ---
+\node[api, above=0.8cm of fastapi] (ext) {APIs Externes\\[0.05cm]\normalfont\tiny Open-Meteo $\cdot$ Aladhan};
+
+% --- COUCHE AGENTS (ALIGNÉS EN LIGNE) ---
+\node[agent, below=1.2cm of fastapi] (a3) {Feature\\Engineering};
+\node[agent, left=of a3] (a2) {GeoMapping};
+\node[agent, left=1.5cm of a2] (a1) {Data\\Preparation};
+\node[agent, right=of a3] (a4) {Forecasting};
+\node[agent, right=of a4] (a5) {Anomaly\\Detection};
+
+% --- COUCHE IA & INSIGHTS ---
+\node[agent, fill=black!10, below=0.8cm of a3] (a6) {Insight Agent};
+\node[agent, fill=black!15, below=0.8cm of a6] (ml) {Modèles ML\\[0.05cm]\normalfont\tiny 5 algorithmes};
+
+% --- BASE DE DONNÉES ---
+\node[db, left=1.5cm of ml] (db) {Oracle Database};
+
+% --- FLÈCHES ET CONNEXIONS ---
+\draw[arrow] (react) -- node[above, font=\tiny\bfseries] {REST API} (fastapi);
+\draw[arrow] (fastapi) -- (ext);
+
+\draw[line width=0.8pt, draw=black] (fastapi.south) -- ++(0,-0.4) coordinate (dispatch);
+\foreach \x in {a1,a2,a3,a4,a5} {
+    \draw[arrow] (dispatch) -| (\x.north);
+}
+
+\draw[arrow] (a3.south) -- (a6.north);
+\draw[arrow] (a6.south) -- (ml.north);
+\draw[arrow] (ml.west) -- (db.east);
+
+\draw[arrow, dashed] (db.north) -- ++(0,1.0) -| (a1.south);
+\draw[arrow, dashed] (db.north) -- ++(0,1.0) -| (a2.south);
+
+\end{tikzpicture}%
+}
+\caption{Architecture globale du système intelligent de prévision}
+\label{fig:architecture_systeme}
+\end{figure}
+
+L'architecture se compose de trois couches principales :
+
+\begin{enumerate}
+    \item \textbf{Couche Présentation (Frontend)} : Interface utilisateur développée avec Oracle Apex, intégrant des graphiques Oracle JET Charts pour la visualisation des données et Leaflet pour les cartes géographiques interactives. La communication avec le backend s'effectue via des appels REST API.
+
+    \item \textbf{Couche Métier (Backend)} : Serveur FastAPI (Python 3.11) qui orchestre l'ensemble du pipeline de traitement. Il coordonne 14 agents spécialisés负责ant respectivement la préparation des données, le géocodage, l'ingénierie des caractéristiques, la prévision, la détection d'anomalies, l'explicabilité, les insights et les recommandations.
+
+    \item \textbf{Couche Données} : Base de données Oracle Database assurant la persistance des données clients, des consommations, des prévisions, des anomalies et des métadonnées des modèles entraînés.
+\end{enumerate}
+
+\section{Choix technologiques}
+
+Les choix technologiques ont été guidés par des critères de performance, de maintenabilité, d'évolutivité et de compatibilité avec l'écosystème existant de la SRM. Le tableau \ref{tab:stack} résume le stack technologique retenu.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|p{3.5cm}|p{4cm}|p{6cm}|}
+\hline
+\textbf{Composant} & \textbf{Technologie} & \textbf{Justification} \\
+\hline
+Backend & FastAPI (Python 3.11) & Performances asynchrones, documentation automatique (Swagger), typing natif \\
+\hline
+Frontend & Oracle Apex + JET Charts & Compatibilité avec l'écosystème SRM, cartes Leaflet \\
+\hline
+Base de données & Oracle Database & Système existant de la SRM, robustesse et scalabilité \\
+\hline
+Machine Learning & scikit-learn, XGBoost, LightGBM & État de l'art en ML tabulaire, performances élevées \\
+\hline
+Séries temporelles & Prophet (Meta) & Modélisation saisonnière et tendances \\
+\hline
+LLM / Chatbot & Groq API (LLaMA 3.3 70B) & Génération de rapports et recommandations en langage naturel \\
+\hline
+Météo & Open-Meteo Archive API & Données historiques gratuites pour Kénitra (34.02°N, 6.84°W) \\
+\hline
+Calendrier & Aladhan API & Périodes Ramadan 2023--2027 \\
+\hline
+Explainabilité & SHAP, LIME & Interprétabilité des prédictions \\
+\hline
+Monitoring & MLOps intégré & Détection de drift, re-entraînement automatique \\
+\hline
+\end{tabular}
+\caption{Stack technologique du système intelligent}
+\label{tab:stack}
+\end{table}
+
+\section{Modélisation des données}
+
+La base de données du système repose sur un schéma relationnel composé de sept tables principales, conçues pour stocker de manière structurée l'ensemble des informations relatives aux clients, aux consommations, aux prévisions et aux anomalies.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|p{3cm}|p{10cm}|}
+\hline
+\textbf{Table} & \textbf{Description} \\
+\hline
+\texttt{clients} & Informations des abonnés : nom, téléphone, email, adresse, numéro de compteur, type de tarif, coefficient \\
+\hline
+\texttt{consommations} & Historique des relevés : index précédent/courant, dates de relevé, consommation calculée, nombre de jours \\
+\hline
+\texttt{predictions} & Prévisions générées par les modèles ML avec dates, valeurs prédites et intervalles de confiance \\
+\hline
+\texttt{anomalies} & Anomalies détectées avec score, type, sévérité et description textuelle \\
+\hline
+\texttt{neighborhood\_stats} & Statistiques agrégées par quartier (consommation moyenne, nombre de clients, etc.) \\
+\hline
+\texttt{pipeline\_runs} & Historique des exécutions du pipeline ML (timestamps, statut, métriques) \\
+\hline
+\texttt{training\_versions} & Versionnage des modèles entraînés avec métriques de performance \\
+\hline
+\end{tabular}
+\caption{Schéma de la base de données du système}
+\label{tab:schema_db}
+\end{table}
+
+Le fichier de données source utilisé dans ce projet est un fichier CSV contenant \textbf{358~394 enregistrements} correspondant aux relevés de consommation de \textbf{10~541 clients} uniques de l'agence OUELAD OUJIH, couvrant la période de \textbf{juillet~2023 à avril~2026}. Le jeu de données brut comprend 19 colonnes incluant les identifiants clients, les informations tarifaires, les index de compteur, les dates de relevé et la consommation calculée.
+
+\section{Conception de l'interface utilisateur}
+
+L'interface utilisateur a été conçue selon une approche centrée sur l'utilisateur, offrant une navigation intuitive à travers les différents modules du système. La plateforme comprend les pages principales suivantes :
+
+\begin{itemize}
+    \item \textbf{Tableau de bord exécutif} : Vue synthétique des KPIs (consommation totale, moyenne, maximum, nombre de clients, nombre de quartiers), tendances mensuelles, carte thermique annuelle et consommation par trimestre.
+    \item \textbf{Tableau de bord client} : Détail de la consommation par client avec graphiques comparatifs et distribution.
+    \item \textbf{Dashboard des prévisions} : Visualisation des prévisions à 12 mois avec intervalles de confiance et comparaison multi-modèles.
+    \item \textbf{Dashboard des anomalies} : Carte interactive des anomalies, répartition par quartier et par mois.
+    \item \textbf{Carte géographique} : Visualisation Leaflet des clients et de leur consommation par quartier.
+    \item \textbf{Page de login} : Authentification sécurisée avec gestion JWT.
+\end{itemize}
+
+\section{Conclusion}
+
+Ce chapitre a présenté l'architecture globale du système intelligent, les choix technologiques retenus et la modélisation des données. L'architecture modulaire et l'utilisation de technologies éprouvées permettent d'assurer la robustesse, l'évolutivité et les performances du système. Le prochain chapitre détaillera l'implémentation concrète du pipeline de traitement, de l'ingénierie des caractéristiques et des algorithmes de Machine Learning.
+
+%=========================================================
+% Chapitre 4 : Implémentation
+%=========================================================
+\chapter{Implémentation}
+
+\section{Introduction}
+
+Ce chapitre détaille l'implémentation concrète du système intelligent, en décrivant chaque étape du pipeline de traitement des données, depuis la collecte jusqu'à la génération des prévisions et la détection d'anomalies. Le pipeline complet est orchestré par un orchestrateur en 14 étapes et exécuté de manière reproductible via un notebook Jupyter.
+
+\section{Collecte et prétraitement des données}
+
+\subsection{Chargement des données brutes}
+
+Les données sources sont chargées à partir d'un fichier CSV exporté du système d'information de la SRM. Le jeu de données brut contient \textbf{358~394 lignes} et \textbf{19 colonnes}, incluant les identifiants clients, les informations d'abonnement, les index de compteur, les dates de relevé et la consommation calculée.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|p{3.5cm}|p{3cm}|p{6cm}|}
+\hline
+\textbf{Colonne} & \textbf{Type} & \textbf{Description} \\
+\hline
+\texttt{id\_client} & Entier & Identifiant unique du client \\
+\hline
+\texttt{client\_nom} & Texte & Nom complet du client \\
+\hline
+\texttt{adresse} & Texte & Adresse du point de livraison \\
+\hline
+\texttt{type\_tarif} & Texte & Catégorie tarifaire (DOMESTIQUE, PATENTE, etc.) \\
+\hline
+\texttt{coefficient} & Entier & Coefficient multiplicateur du tarif \\
+\hline
+\texttt{index\_precedent} & Entier & Index du compteur à la période précédente \\
+\hline
+\texttt{index\_courant} & Entier & Index du compteur à la période courante \\
+\hline
+\texttt{date\_releve\_precedent} & Date & Date du relevé précédent \\
+\hline
+\texttt{date\_releve\_courant} & Date & Date du relevé courant \\
+\hline
+\texttt{consommation} & Float & Consommation calculée (kWh) \\
+\hline
+\texttt{nb\_jour} & Entier & Nombre de jours entre les deux relevés \\
+\hline
+\end{tabular}
+\caption{Principales colonnes du jeu de données brut}
+\label{tab:colonnes}
+\end{table}
+
+\subsection{Nettoyage et normalisation}
+
+L'étape de nettoyage comprend les opérations suivantes :
+
+\begin{enumerate}
+    \item \textbf{Normalisation des noms de colonnes} : conversion en minuscules, remplacement des espaces par des underscores.
+    \item \textbf{Conversion des types} : transformation des dates en format \texttt{datetime}, conversion des index et de la consommation en type numérique.
+    \item \textbf{Validation des types tarifaires} : les types autorisés sont DOMESTIQUE, PATENTE, FORCE MOTRICE, ECLAIRAGE ADMINISTRATIF, ECLAIRAGE PRIVE et ECLAIRAGE PUBLIC. Les types non reconnus sont redirigés vers DOMESTIQUE par défaut.
+    \item \textbf{Calcul de la consommation} : \texttt{consommation = (index\_courant - index\_precedent) × coefficient}, avec un \texttt{clip(lower=0)} pour éliminer les valeurs négatives.
+    \item \textbf{Traitement des valeurs manquantes} : les adresses manquantes sont remplacées par «~ADRESSE\_INCONNUE~», les téléphones et emails non renseignés par «~NON\_RENSEIGNE~».
+    \item \textbf{Déduplication} : suppression des doublons basée sur le couple (\texttt{id\_client}, \texttt{date\_releve\_precedent}), en conservant le dernier enregistrement.
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Métrique} & \textbf{Avant nettoyage} & \textbf{Après nettoyage} \\
+\hline
+Nombre de lignes & 358~394 & 358~394 \\
+\hline
+Clients uniques & 10~541 & 10~541 \\
+\hline
+Doublons supprimés & --- & 0 \\
+\hline
+Consommation minimale & --- & 90,0 kWh \\
+\hline
+Consommation maximale & --- & 915~700,0 kWh \\
+\hline
+Consommation moyenne & --- & 10~494,6 kWh \\
+\hline
+Valeurs négatives & --- & 0 \\
+\hline
+\end{tabular}
+\caption{Statistiques du jeu de données avant et après nettoyage}
+\label{tab:nettoyage}
+\end{table}
+
+\subsection{Évaluation de la qualité des données}
+
+Un évaluateur de qualité multidimensionnel a été implémenté, inspiré du framework de \textit{Data Quality Agent}. Cinq dimensions sont évaluées :
+
+\begin{enumerate}
+    \item \textbf{Complétude} : taux de remplissage de chaque colonne (score : 92,2/100).
+    \item \textbf{Cohérence} : vérification des contraintes métier (consommation $\geq$ 0, $1 \leq$ nb\_jour $\leq$ 365, date\_courant $>$ date\_précédent) (score : 100/100).
+    \item \textbf{Unicité} : absence de doublons sur le couple client-date (score : 100/100).
+    \item \textbf{Exactitude} : détection d'outliers via la méthode IQR segmentée par type\_tarif. Les bornes inférieure (\textit{Q1 -- 1,5 × IQR}) et supérieure (\textit{Q3 + 1,5 × IQR}) sont calculées séparément pour chaque catégorie tarifaire afin de tenir compte des échelles de consommation spécifiques à chaque type (score : 94,4/100).
+    \item \textbf{Fraîcheur} : ancienneté de la dernière date de relevé par rapport à la date courante (score : 50/100).
+\end{enumerate}
+
+Le score global de qualité des données est de \textbf{87,3/100}, classé dans la catégorie «~Bon~». La figure \ref{fig:quality_report} présente les résultats détaillés de cette évaluation.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    width=12cm, height=7cm,
+    ylabel={Score},
+    symbolic x coords={Complétude,Cohérence,Unicité,Exactitude,Fraîcheur},
+    xtick=data,
+    ymin=0, ymax=105,
+    nodes near coords,
+    bar width=20pt,
+    fill=black!15,
+    draw=black,
+]
+\addplot coordinates {(Complétude,92.2) (Cohérence,100) (Unicité,100) (Exactitude,94.4) (Fraîcheur,50)};
+\end{axis}
+\end{tikzpicture}
+\caption{Scores de qualité des données par dimension (Score global : 87,3/100)}
+\label{fig:quality_report}
+\end{figure}
+
+\subsection{Géocodage par GeoJSON}
+
+L'étape de géocodage consiste à attribuer à chaque client un quartier de la ville de Kénitra à partir de son adresse. Le processus utilise :
+
+\begin{itemize}
+    \item Un fichier GeoJSON contenant \textbf{83 quartiers} de Kénitra avec leurs géométries.
+    \item Une fonction de similarité basée sur \texttt{difflib.SequenceMatcher} qui calcule le \textit{ratio} de similarité entre l'adresse du client et les noms de quartiers.
+    \item Une optimisation par déduplication : seules les \textbf{10~453 adresses uniques} sont traitées (au lieu de 358~394 lignes).
+    \item Un seuil de similarité minimal de 0,4 pour accepter une correspondance.
+\end{itemize}
+
+Le géocodage a permis d'identifier \textbf{73 quartiers uniques} parmi les 83 disponibles dans le GeoJSON, avec une attribution réussie de 100\% des adresses.
+
+\section{Enrichissement par sources externes}
+
+\subsection{Données météorologiques (Open-Meteo)}
+
+Les données météorologiques sont récupérées via l'API Open-Meteo Archive pour les coordonnées de Kénitra (34,0209°N, 6,8416°W). L'API fournit les données journalières suivantes pour la période du 1\textsuperscript{er}~juillet~2023 au 3~mai~2026 (\textbf{1~038 jours}) :
+
+\begin{itemize}
+    \item Températures maximales, minimales et moyennes (°C)
+    \item Humidité relative moyenne (\%)
+    \item Précipitations totales (mm)
+    \item Vitesse maximale du vent (km/h)
+    \item Évapotranspiration de référence (ET0, mm)
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Variable} & \textbf{Min} & \textbf{Moyenne} & \textbf{Max} & \textbf{Écart-type} \\
+\hline
+Température max (°C) & 10,9 & 22,7 & 39,2 & 4,3 \\
+\hline
+Température min (°C) & 5,1 & 15,3 & 26,5 & 4,3 \\
+\hline
+Température moy (°C) & 9,2 & 18,6 & 32,5 & 4,1 \\
+\hline
+Humidité moyenne (\%) & 24,0 & 77,2 & 95,0 & 9,0 \\
+\hline
+Précipitations totales (mm) & 0,0 & 1,7/jour & 61,8 & 5,2 \\
+\hline
+Vent max (km/h) & 6,8 & 17,1 & 53,3 & 6,0 \\
+\hline
+ET0 total (mm) & 0,8 & 3,3/jour & 10,0 & 1,3 \\
+\hline
+\end{tabular}
+\caption{Statistiques descriptives des données météorologiques (Kénitra, 2023--2026)}
+\label{tab:meteo_stats}
+\end{table}
+
+\subsection{Périodes Ramadan (API Aladhan)}
+
+Les périodes du mois de Ramadan ont été récupérées via l'API Aladhan pour les années 2023 à 2027, identifiant un total de \textbf{118 jours} de Ramadan. Ces données permettent de créer une variable binaire \texttt{ramadan} signalant les périodes de jeûne, qui influencent significativement les habitudes de consommation électrique.
+
+\section{Ingénierie des caractéristiques (Feature Engineering)}
+
+L'ingénierie des caractéristiques est une étape critique du pipeline, responsable de la création de \textbf{52 variables numériques} à partir des données brutes. Le principe fondamental appliqué est l'absence de fuite de données (\textit{data leakage}) : aucune feature ne contient d'information sur la consommation de la période en cours.
+
+\subsection{Features temporelles (déterministes)}
+
+Les variables temporelles sont directement extraites des dates de relevé et sont connues à l'avance :
+
+\begin{itemize}
+    \item \texttt{mois}, \texttt{annee}, \texttt{trimestre}, \texttt{semaine}, \texttt{jour\_semaine}
+    \item \texttt{week\_end} (binaire), \texttt{saison} (Hiver, Printemps, Été, Automne)
+    \item \texttt{jour\_annee}, \texttt{jour\_mois}
+    \item Encodage cyclique : \texttt{mois\_sin}, \texttt{mois\_cos}, \texttt{trimestre\_sin}, \texttt{trimestre\_cos}, \texttt{jour\_semaine\_sin}, \texttt{jour\_semaine\_cos}
+    \item \texttt{tendance\_temps} : compteur monotone ($0, 1, 2, \ldots$)
+\end{itemize}
+
+\subsection{Features externes (exogènes)}
+
+Ces variables proviennent de sources externes indépendantes de la consommation :
+
+\begin{itemize}
+    \item \texttt{jour\_ferie} et \texttt{ramadan} (binaires)
+    \item \texttt{vacances} (binaire, mois de juillet, août, décembre et janvier)
+    \item Variables météorologiques : température, précipitations, humidité, vent, ET0, amplitude thermique
+    \item \texttt{stress\_thermique} : $(T_{max} - 30)^+$, indicateur de chaleur extrême
+    \item \texttt{confort\_climatique} : binaire, 1 si $T_{moy} \in [18, 24]°C$
+\end{itemize}
+
+\subsection{Features comportementales (décalées)}
+
+Ces variables capturent l'historique de consommation du client, mais en utilisant exclusivement des données des périodes \textbf{précédentes} (shift avant calcul) :
+
+\begin{itemize}
+    \item \texttt{lag\_1\_consommation}, \texttt{lag\_2\_consommation} : consommation à $t{-}1$ et $t{-}2$
+    \item \texttt{rolling\_mean\_3}, \texttt{rolling\_mean\_6}, \texttt{rolling\_mean\_12} : moyennes mobiles sur 3, 6 et 12 périodes
+    \item \texttt{rolling\_std\_3} : écart-type mobile sur 3 périodes
+    \item \texttt{rolling\_cv\_3} : coefficient de variation mobile
+    \item \texttt{trend\_last\_3} : pente de la tendance sur les 3 dernières périodes
+    \item \texttt{client\_mean\_historical} : moyenne historique cumulée de toutes les périodes précédentes
+\end{itemize}
+
+\subsection{Features tarifaires}
+
+\begin{itemize}
+    \item \texttt{type\_tarif\_encoded} : encodage numérique du type tarifaire (0 à 5)
+    \item \texttt{has\_high\_coefficient} : binaire, 1 si coefficient $> 1$
+    \item \texttt{coefficient\_log} : $\log(1 + \text{coefficient})$
+\end{itemize}
+
+\subsection{Features de risque}
+
+\begin{itemize}
+    \item \texttt{score\_stabilite} : $\frac{1}{1 + \sigma_{hist}}$, inverse de l'écart-type historique
+    \item \texttt{score\_variation} : $\frac{\sigma_{hist}}{\mu_{hist}}$, rapport écart-type / moyenne historique
+\end{itemize}
+
+\subsection{Features d'interaction}
+
+\begin{itemize}
+    \item \texttt{temp\_x\_ramadan} : $T_{moy} \times \text{ramadan}$
+    \item \texttt{temp\_x\_vacances} : $T_{moy} \times \text{vacances}$
+\end{itemize}
+
+\subsection{Contrôle de fuite de données}
+
+Un contrôle systématique de la corrélation entre les features et la cible (\texttt{consommation}) est effectué. Six features présentent une corrélation $> 0{,}95$ avec la cible :
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|p{5cm}|c|p{3cm}|}
+\hline
+\textbf{Feature} & \textbf{Corrélation} & \textbf{Statut} \\
+\hline
+\texttt{client\_mean\_historical} & 0,976 & Légitime (décalée) \\
+\hline
+\texttt{rolling\_mean\_12} & 0,976 & Légitime (décalée) \\
+\hline
+\texttt{rolling\_mean\_3} & 0,973 & Légitime (décalée) \\
+\hline
+\texttt{lag\_1\_consommation} & 0,971 & Légitime (décalée) \\
+\hline
+\texttt{rolling\_mean\_6} & 0,970 & Légitime (décalée) \\
+\hline
+\texttt{lag\_2\_consommation} & 0,962 & Légitime (décalée) \\
+\hline
+\end{tabular}
+\caption{Features à corrélation élevée avec la cible (whitelist : toutes décalées)}
+\label{tab:fuite}
+\end{table}
+
+Toutes ces features proviennent de calculs décalés (\texttt{shift}) et sont donc légitimes. Aucune suppression automatique n'est nécessaire.
+
+\section{Tests de stationnarité}
+
+Avant de choisir les modèles de série temporelle, un test de stationnarité est appliqué sur la série agrégée (consommation totale mensuelle).
+
+\subsection{Test Augmented Dickey-Fuller (ADF)}
+
+Le test ADF évalue la présence d'une racine unitaire dans la série temporelle. Les résultats obtenus sont :
+
+\begin{itemize}
+    \item Statistique de test : $-5{,}2017$
+    \item p-value : $0{,}000009$
+    \item Critère 1\% : $-3{,}6392$
+    \item Critère 5\% : $-2{,}9512$
+    \item Critère 10\% : $-2{,}6144$
+\end{itemize}
+
+La p-value étant largement inférieure au seuil de 0,05, on rejette l'hypothèse nulle de non-stationnarité. La série agrégée est donc \textbf{probablement stationnaire}.
+
+\subsection{ACF et PACF}
+
+Les fonctions d'autocorrélation (ACF) et d'autocorrélation partielle (PACF) ont été tracées sur 20 décalages. La figure \ref{fig:acf_pacf} présente ces graphiques.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{notebook_output/acf_pacf.png}
+\caption{Fonctions d'autocorrélation (ACF) et d'autocorrélation partielle (PACF) de la série agrégée}
+\label{fig:acf_pacf}
+\end{figure}
+
+\section{Implémentation des modèles}
+
+\subsection{Préparation du panel client×mois}
+
+Le jeu de données est structuré en un panel de type client×mois :
+
+\begin{itemize}
+    \item Panel brut : 358~394 lignes
+    \item Panel propre (après suppression des NaN liés aux lags) : \textbf{337~312 lignes}
+    \item Nombre de features : \textbf{52}
+    \item Nombre de clients : \textbf{10~541}
+    \item Période : septembre~2023 à avril~2026
+\end{itemize}
+
+Le split chronologique est réalisé au 80\textsuperscript{e} percentile de la date :
+\begin{itemize}
+    \item \textbf{Entraînement} : 274~066 lignes (jusqu'au 1\textsuperscript{er}~octobre~2025)
+    \item \textbf{Test} : 63~246 lignes (après le 1\textsuperscript{er}~octobre~2025)
+\end{itemize}
+
+\subsection{Métriques d'évaluation}
+
+Trois métriques standard sont utilisées pour évaluer les performances des modèles :
+
+\begin{itemize}
+    \item \textbf{MAE} (Mean Absolute Error) : $\text{MAE} = \frac{1}{n} \sum_{i=1}^{n} |y_i - \hat{y}_i|$
+    \item \textbf{RMSE} (Root Mean Squared Error) : $\text{RMSE} = \sqrt{\frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2}$
+    \item \textbf{R²} (Coefficient de détermination) : $R^2 = 1 - \frac{\sum_{i=1}^{n} (y_i - \hat{y}_i)^2}{\sum_{i=1}^{n} (y_i - \bar{y})^2}$
+\end{itemize}
+
+\subsection{Modèle 1 : Régression Linéaire (Baseline)}
+
+La régression linéaire multiple sert de modèle de référence (\textit{baseline}). Elle établit une relation linéaire entre les 52 features et la consommation. Ce modèle simple permet de mesurer la valeur ajoutée des approches plus complexes.
+
+\subsection{Modèle 2 : XGBoost}
+
+XGBoost (\textit{eXtreme Gradient Boosting}) est un algorithme de boosting par arbres de décision reconnu pour ses performances exceptionnelles en Machine Learning tabulaire. Les hyperparamètres initiaux retenus sont :
+
+\begin{itemize}
+    \item \texttt{n\_estimators} : 200
+    \item \texttt{max\_depth} : 6
+    \item \texttt{learning\_rate} : 0,05
+    \item \texttt{reg\_lambda} : 1,0
+    \item \texttt{subsample} : 0,8
+    \item \texttt{colsample\_bytree} : 0,8
+\end{itemize}
+
+\subsection{Modèle 3 : LightGBM}
+
+LightGBM (\textit{Light Gradient Boosting Machine}) est un framework de gradient boosting développé par Microsoft, optimisé pour l'entraînement rapide et l'efficacité mémoire. Les hyperparamètres initiaux sont :
+
+\begin{itemize}
+    \item \texttt{n\_estimators} : 200
+    \item \texttt{num\_leaves} : 31
+    \item \texttt{learning\_rate} : 0,05
+    \item \texttt{reg\_lambda} : 1,0
+    \item \texttt{subsample} : 0,8
+    \item \texttt{colsample\_bytree} : 0,8
+\end{itemize}
+
+\subsection{Modèle 4 : Prophet (série agrégée)}
+
+Prophet, développé par Meta, est un modèle de séries temporelles conçu pour modéliser les tendances, les saisonnalités et les effets de jours fériés. Dans ce projet, Prophet est utilisé uniquement sur la série agrégée mensuelle (33 mois) comme modèle comparatif. L'entraînement a échoué en raison de l'absence de \texttt{cmdstan} dans l'environnement d'exécution ; le modèle a été exclu de la comparaison finale.
+
+\subsection{Optimisation des hyperparamètres}
+
+Une optimisation par grid search est réalisée sur XGBoost avec \textbf{validation croisée temporelle} (\texttt{TimeSeriesSplit}, 4 folds) afin de préserver l'ordre chronologique des données. Le grid search explore 24 combinaisons d'hyperparamètres :
+
+\begin{itemize}
+    \item \texttt{n\_estimators} : \{100, 200\}
+    \item \texttt{max\_depth} : \{4, 6, 8\}
+    \item \texttt{learning\_rate} : \{0,05, 0,1\}
+    \item \texttt{reg\_lambda} : \{0,5, 1,0\}
+\end{itemize}
+
+Les meilleurs hyperparamètres identifiés sont : \texttt{n\_estimators=100}, \texttt{max\_depth=4}, \texttt{learning\_rate=0,05}, \texttt{reg\_lambda=1,0}, avec un RMSE cross-validé moyen de 12~359,66.
+
+\section{Détection d'anomalies}
+
+\subsection{Approche multivariée}
+
+La détection d'anomalies repose sur une approche multivariée combinant deux algorithmes :
+
+\begin{enumerate}
+    \item \textbf{Isolation Forest} : algorithme basé sur l'isolation des observations par des arbres de décision aléatoires. Les anomalies sont isolées plus rapidement que les points normaux.
+    \item \textbf{Local Outlier Factor (LOF)} : algorithme basé sur la densité locale qui compare la densité de voisinage d'un point à celle de ses voisins.
+\end{enumerate}
+
+\subsection{Features utilisées pour la détection}
+
+Sept features multivariées sont utilisées, incluant la consommation brute et des métriques dérivées :
+
+\begin{itemize}
+    \item \texttt{consommation}
+    \item \texttt{score\_stabilite}
+    \item \texttt{score\_variation}
+    \item \texttt{lag\_1\_consommation}
+    \item \texttt{rolling\_mean\_3}
+    \item \texttt{type\_tarif\_encoded}
+    \item \texttt{coefficient\_log}
+\end{itemize}
+
+\subsection{Estimation adaptative de la contamination}
+
+Plutôt que de fixer arbitrairement le paramètre de contamination à 0,05, une estimation adaptative est calculée à partir de la distribution de la consommation via la méthode IQR :
+
+\begin{equation}
+\text{contamination} = \max\left(0{,}01, \min\left(0{,}15, \frac{\#\{|x < Q_1 - 1{,}5 \cdot IQR\} \cup \{|x > Q_3 + 1{,}5 \cdot IQR|\}}{n}\right)\right)
+\end{equation}
+
+La contamination estimée est de \textbf{0,143} (14,3\%).
+
+\subsection{Résultats de la détection}
+
+\begin{itemize}
+    \item Méthodes utilisées : Isolation Forest + LOF
+    \item Anomalies détectées : \textbf{77~619 / 337~312} (23,0\%)
+    \item Répartition par sévérité : Critique (18~853), Moyenne (58~766)
+    \item Répartition par type : Surconsommation (33~107), Sous-consommation (33~084), Normal (11~428)
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{notebook_output/anomalies.png}
+\caption{Détection d'anomalies :points normaux (bleu) vs. anomalies (rouge), et répartition par type}
+\label{fig:anomalies}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{notebook_output/anomalies_by_neighborhood.png}
+\caption{Répartition des anomalies par quartier et par mois}
+\label{fig:anomalies_quartier}
+\end{figure}
+
+\section{Génération des prévisions}
+
+\subsection{Prévisions client×mois agrégées}
+
+Les prévisions sont générées pour les 12 mois suivant la dernière période connue (mai~2026 à avril~2027), en extrapolant pour chaque client les features temporelles futures tout en conservant les dernières valeurs connues des features comportementales (approche directe, non récursive).
+
+\subsection{Intervalles de confiance par bootstrap}
+
+Des intervalles de confiance à 90\% sont calculés par \textit{bootstrap} : 50 itérations d'entraînement sur des échantillons tirés avec remise du jeu d'entraînement, permettant d'estimer la variabilité des prédictions.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Période} & \textbf{Prédiction (kWh)} & \textbf{IC inférieur} & \textbf{IC supérieur} \\
+\hline
+Mai 2026 & 102~563~704 & 101~899~096 & 103~261~048 \\
+\hline
+Juin 2026 & 102~640~008 & 102~029~896 & 103~422~952 \\
+\hline
+Juil. 2026 & 102~541~584 & 101~913~048 & 103~253~248 \\
+\hline
+Août 2026 & 103~830~312 & 102~902~968 & 104~723~336 \\
+\hline
+Sept. 2026 & 119~201~272 & 117~137~480 & 120~519~656 \\
+\hline
+Oct. 2026 & 119~675~288 & 117~316~592 & 121~204~568 \\
+\hline
+Nov. 2026 & 118~688~984 & 116~519~896 & 120~287~736 \\
+\hline
+Déc. 2026 & 118~681~312 & 116~537~048 & 120~261~168 \\
+\hline
+Janv. 2027 & 112~412~408 & 111~291~200 & 113~603~048 \\
+\hline
+Fév. 2027 & 107~239~112 & 106~381~448 & 108~120~112 \\
+\hline
+Mars 2027 & 106~612~944 & 105~540~392 & 107~337~056 \\
+\hline
+Avr. 2027 & 99~325~192 & 98~675~160 & 100~037~816 \\
+\hline
+\end{tabular}
+\caption{Prévisions de consommation agrégée sur 12 mois avec intervalles de confiance à 90\%}
+\label{tab:previsions}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{notebook_output/forecast.png}
+\caption{Prévisions de consommation agrégée sur 12 mois avec intervalles de confiance bootstrap}
+\label{fig:previsions}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{notebook_output/forecast_all_models.png}
+\caption{Comparaison des prévisions de tous les modèles}
+\label{fig:previsions_tous}
+\end{figure}
+
+\section{Importance des features}
+
+L'importance des features est calculée à l'aide d'un modèle XGBoost entraîné spécifiquement pour cette analyse. Les résultats sont présentés à la figure \ref{fig:feature_importance}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.65\textwidth]{notebook_output/feature_importance.png}
+\caption{Top 15 features par importance (XGBoost, modèle client×mois)}
+\label{fig:feature_importance}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|c|p{5cm}|c|}
+\hline
+\textbf{Rang} & \textbf{Feature} & \textbf{Importance (\%)} \\
+\hline
+1 & \texttt{client\_mean\_historical} & 52,9 \\
+\hline
+2 & \texttt{rolling\_mean\_12} & 30,2 \\
+\hline
+3 & \texttt{lag\_1\_consommation} & 6,1 \\
+\hline
+4 & \texttt{rolling\_mean\_3} & 3,1 \\
+\hline
+5 & \texttt{mois\_cos} & 1,7 \\
+\hline
+6 & \texttt{mois} & 0,9 \\
+\hline
+7 & \texttt{score\_stabilite} & 0,8 \\
+\hline
+8 & \texttt{coefficient} & 0,6 \\
+\hline
+9 & \texttt{tendance\_temps} & 0,5 \\
+\hline
+10 & \texttt{etp\_total} & 0,5 \\
+\hline
+\end{tabular}
+\caption{Top 10 features par importance}
+\label{tab:feature_importance}
+\end{table}
+
+Les résultats montrent que les features comportementales historiques (\texttt{client\_mean\_historical}, \texttt{rolling\_mean\_12}, \texttt{lag\_1\_consommation}) dominent l'importance avec \textbf{89,2\%} cumulé, confirmant que la consommation passée du client est le meilleur prédicteur de sa consommation future.
+
+\section{Sauvegarde des modèles}
+
+Les modèles entraînés sont sauvegardés au format \texttt{.pkl} (joblib) dans le répertoire \texttt{notebook\_output/models/} :
+
+\begin{itemize}
+    \item \texttt{linear\_regression.pkl}
+    \item \texttt{xgboost.pkl}
+    \item \texttt{lightgbm.pkl}
+    \item \texttt{xgboost\_optimized.pkl}
+\end{itemize}
+
+Les résultats sont également exportés en CSV et JSON : prévisions 12 mois (\texttt{forecast\_12months.csv}), anomalies détectées (\texttt{anomalies\_detected.csv}), importance des features (\texttt{feature\_importance.json}).
+
+\section{Conclusion}
+
+Ce chapitre a détaillé l'implémentation complète du pipeline ML, depuis la collecte et le nettoyage des données jusqu'à la génération des prévisions et la détection d'anomalies. L'ingénierie des caractéristiques a permis de créer 52 variables sans fuite de données, et l'ensemble du processus est reproductible via le notebook Jupyter. Le prochain chapitre présentera les résultats expérimentaux et l'analyse comparative des performances des modèles.
+
+%=========================================================
+% Chapitre 5 : Expérimentations et résultats
+%=========================================================
+\chapter{Expérimentations et résultats}
+
+\section{Introduction}
+
+Ce chapitre présente les résultats expérimentaux obtenus lors de l'évaluation des modèles de Machine Learning, l'analyse comparative de leurs performances ainsi que l'interprétation des résultats. Les expérimentations ont été réalisées sur le jeu de données de la SRM-RSK (358~394 enregistrements, 10~541 clients, 52 features).
+
+\section{Métriques d'évaluation}
+
+Pour évaluer de manière rigoureuse les performances des modèles prédictifs, trois métriques standard ont été retenues :
+
+\begin{itemize}
+    \item \textbf{MAE} (Mean Absolute Error) : mesure l'erreur moyenne en valeur absolue, exprimée dans l'unité de la variable cible (kWh). Elle est robuste aux valeurs aberrantes.
+    \item \textbf{RMSE} (Root Mean Squared Error) : mesure l'erreur quadratique moyenne, plus sensible aux erreurs importantes. Elle pénalise davantage les écarts importants entre les valeurs prédites et observées.
+    \item \textbf{R²} (Coefficient de détermination) : proportion de la variance de la variable cible expliquée par le modèle. Un R² de 1 indique une prédiction parfaite, un R² de 0 correspond à une prédiction par la moyenne.
+\end{itemize}
+
+Le split des données est effectué de manière chronologique : les 80\% premières données (par date) servent à l'entraînement et les 20\% restantes au test. Cette approche garantit qu'aucune information future n'est utilisée lors de l'entraînement, mimant ainsi les conditions réelles de déploiement.
+
+\section{Résultats des modèles}
+
+Le tableau \ref{tab:comparaison_modeles} présente les performances des quatre modèles évalués sur le jeu de test.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Modèle} & \textbf{MAE (kWh)} & \textbf{RMSE (kWh)} & \textbf{R²} \\
+\hline
+\textbf{XGBoost} & \textbf{726,83} & \textbf{3~601,48} & \textbf{0,9924} \\
+\hline
+LightGBM & 761,41 & 3~767,07 & 0,9917 \\
+\hline
+XGBoost\_Optimized & 958,16 & 4~850,05 & 0,9863 \\
+\hline
+LinearRegression & 2~516,76 & 7~052,38 & 0,9709 \\
+\hline
+\end{tabular}
+\caption{Comparaison des performances des modèles sur le jeu de test}
+\label{tab:comparaison_modeles}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{notebook_output/model_comparison.png}
+\caption{Comparaison des métriques MAE, RMSE et R² entre les modèles}
+\label{fig:comparaison_modeles}
+\end{figure}
+
+\section{Analyse comparative}
+
+\subsection{Classement des modèles}
+
+Les modèles sont classés par RMSE croissant (meilleure performance) :
+
+\begin{enumerate}
+    \item \textbf{XGBoost (initial)} : RMSE = 3~601,48 kWh, R² = 0,9924
+    \item \textbf{LightGBM} : RMSE = 3~767,07 kWh, R² = 0,9917
+    \item \textbf{XGBoost (optimisé)} : RMSE = 4~850,05 kWh, R² = 0,9863
+    \item \textbf{Régression Linéaire} : RMSE = 7~052,38 kWh, R² = 0,9709
+\end{enumerate}
+
+\subsection{Performance du meilleur modèle}
+
+Le modèle \textbf{XGBoost} avec les hyperparamètres initiaux (\texttt{n\_estimators=200}, \texttt{max\_depth=6}, \texttt{learning\_rate=0,05}) obtient les meilleures performances sur l'ensemble des métriques :
+
+\begin{itemize}
+    \item \textbf{MAE = 726,83 kWh} : en moyenne, les prédictions dévient de 726,83 kWh de la consommation réelle.
+    \item \textbf{RMSE = 3~601,48 kWh} : l'erreur quadratique moyenne est de 3~601,48 kWh, indiquant une bonne robustesse face aux valeurs extrêmes.
+    \item \textbf{R² = 0,9924} : le modèle explique 99,24\% de la variance de la consommation, soit une performance exceptionnelle.
+\end{itemize}
+
+\subsection{Observations sur l'optimisation}
+
+Il est notable que le modèle XGBoost optimisé par grid search obtient de \textbf{moindres performances} que le modèle initial. Cela peut s'expliquer par les raisons suivantes :
+
+\begin{itemize}
+    \item Les hyperparamètres initiaux (\texttt{max\_depth=6}, \texttt{n\_estimators=200}) offrent un meilleur compromis biais-variance pour ce jeu de données spécifique.
+    \item Le grid search avec TimeSeriesSplit, bien que plus rigoureux, évalue les modèles sur des périodes de validation plus courtes, ce qui peut introduire un biais.
+    \item La profondeur réduite (\texttt{max\_depth=4} vs. 6) du modèle optimisé limite la capacité du modèle à capturer les interactions complexes entre les 52 features.
+\end{itemize}
+
+\subsection{Analyse de la régression linéaire}
+
+La régression linéaire, malgré sa simplicité, obtient un R² de 0,9709, ce qui est remarquable. Cela s'explique par la forte corrélation entre les features comportementales décalées (lags, moyennes mobiles) et la cible. Cependant, l'écart en RMSE (7~052 vs. 3~601 kWh) montre que les modèles non linéaires capturent mieux les patterns complexes de consommation.
+
+\subsection{Comparaison avec Prophet}
+
+Le modèle Prophet n'a pas pu être évalué en raison de l'absence de \texttt{cmdstan} (le backend Stan requis) dans l'environnement d'exécution. Cette limitation technique a conduit à son exclusion de la comparaison finale. Dans un déploiement en production, l'installation de cmdstan permettrait d'inclure ce modèle, particulièrement adapté aux séries temporelles avec saisonnalités multiples.
+
+\section{Interprétation et discussion}
+
+\subsection{Qualité globale des résultats}
+
+Les performances obtenues sont excellentes : un R² supérieur à 0,99 pour les modèles gradient boosting indique que le Feature Engineering a permis de créer des features très informatives. Les variables comportementales historiques (moyennes mobiles, lags, historique client) constituent le socle prédictif principal, représentant 89,2\% de l'importance totale.
+
+\subsection{Rôle du Feature Engineering}
+
+L'ingénierie des caractéristiques a joué un rôle déterminant dans la performance des modèles. Les 52 features créées couvrent six catégories complémentaires :
+
+\begin{itemize}
+    \item Les \textbf{features temporelles} capturent les cycles annuels et hebdomadaires de consommation.
+    \item Les \textbf{features météorologiques} intègrent l'influence du climat sur la demande énergétique.
+    \item Les \textbf{features comportementales} exploitent l'inertie de consommation des clients.
+    \item Les \textbf{features tarifaires} discriminent les profils de consommation par type d'abonnement.
+    \item Les \textbf{features de risque} quantifient la volatilité historique de chaque client.
+    \item Les \textbf{features d'interaction} capturent les effets combinés (ex : température pendant le Ramadan).
+\end{itemize}
+
+\subsection{Détection d'anomalies}
+
+La détection multivariée (Isolation Forest + LOF) a identifié 23,0\% d'anomalies, avec une répartition équilibrée entre surconsommation (33~107) et sous-consommation (33~084). Cette proportion élevée peut s'expliquer par la forte hétérogénéité du jeu de données, qui inclut six types tarifaires avec des échelles de consommation très différentes (DOMESTIQUE avec un coefficient de 1 vs. FORCE MOTRICE avec un coefficient de 10).
+
+L'estimation adaptative de la contamination (0,143) via la méthode IQR segmentée par type\_tarif améliore la pertinence de la détection par rapport à un seuil fixe arbitraire.
+
+\subsection{Prévisions à 12 mois}
+
+Les prévisions agrégées sur 12 mois révèlent une saisonnalité claire :
+
+\begin{itemize}
+    \item \textbf{Été (mai--août)} : consommation modérée ($\sim$102--104 millions de kWh), due à la relative modération des températures à Kénitra.
+    \item \textbf{Automne (septembre--décembre)} : pic de consommation ($\sim$118--120 millions de kWh), probablement lié à la reprise d'activité post-vacances et à l'utilisation accrue d'équipements électriques.
+    \item \textbf{Hiver-printemps (janvier--avril)} : consommation décroissante ($\sim$99--112 millions de kWh), reflétant une réduction progressive de la demande.
+\end{itemize}
+
+\subsection{Limites du système}
+
+\begin{itemize}
+    \item \textbf{Périmètre géographique} : les données couvrent uniquement l'agence OUELAD OUJIH (541 clients). La généralisation à l'ensemble du réseau SRM nécessiterait un ré-entraînement sur des données plus représentatives.
+    \item \textbf{Approche directe} : les prévisions à 12 mois utilisent les features comportementales figées à leur dernière valeur connue. Une approche récursive (mise à jour itérative des lags) pourrait améliorer la précision sur des horizons plus longs.
+    \item \textbf{Prophet indisponible} : l'absence de cmdstan a empêché l'évaluation de ce modèle, reconnu pour sa robustesse sur les séries temporelles saisonnières.
+    \item \textbf{Fraîcheur des données} : le score de fraîcheur de 50/100 indique que les données les plus récentes datent de plusieurs mois.
+\end{itemize}
+
+\section{Conclusion}
+
+Les expérimentations confirment que le modèle XGBoost offre les meilleures performances pour la prédiction de consommation électrique client×mois, avec un R² de 0,9924 et un RMSE de 3~601 kWh. L'approche multivariée de détection d'anomalies, combinant Isolation Forest et LOF avec une contamination adaptative, permet d'identifier efficacement les consommations suspectes. Les prévisions à 12 mois, accompagnées d'intervalles de confiance par bootstrap, fournissent un outil d'aide à la décision fiable pour la planification énergétique de la SRM.
+
+%=========================================================
+% Conclusion générale
+%=========================================================
+\cleardoublepage
+\phantomsection
+\chapter*{Conclusion générale}
+\addcontentsline{toc}{chapter}{Conclusion générale}
+
+\onehalfspacing
+\justifying
+
+Ce travail de fin d'études avait pour objectif la conception et le développement d'un système intelligent dédié à la prévision et à la prédiction de la consommation électrique des clients de la Société Régionale Multiservices Rabat-Salé-Kénitra (SRM-RSK). Le système proposé s'appuie sur un pipeline complet de traitement de données et d'intelligence artificielle, intégrant la collecte, le nettoyage, l'enrichissement, l'ingénierie des caractéristiques, l'entraînement de modèles prédictifs et la détection d'anomalies.
+
+Les principaux résultats obtenus sont les suivants :
+
+\begin{itemize}
+    \item \textbf{Qualité des données} : un score global de 87,3/100 a été obtenu grâce à un évaluateur multidimensionnel évaluant la complétude, la cohérence, l'unicité, l'exactitude (IQR segmenté par type tarifaire) et la fraîcheur.
+
+    \item \textbf{Feature Engineering} : 52 variables numériques ont été créées en respectant strictement le principe d'absence de fuite de données, couvrant les dimensions temporelle, météorologique, comportementale, tarifaire, de risque et d'interaction.
+
+    \item \textbf{Modélisation} : le modèle XGBoost a été identifié comme le plus performant, avec un R² de 0,9924 et un RMSE de 3~601 kWh sur le jeu de test. La régression linéaire, utilisée comme baseline, a obtenu un R² de 0,9709, démontrant la valeur ajoutée des approches non linéaires.
+
+    \item \textbf{Détection d'anomalies} : l'approche multivariée combinant Isolation Forest et LOF avec une contamination adaptative (estimée à 14,3\%) a permis d'identifier 23,0\% de consommations suspectes, classées par sévérité et par type (surconsommation, sous-consommation).
+
+    \item \textbf{Prévisions} : des prévisions fiables à 12 mois ont été générées avec des intervalles de confiance à 90\% par bootstrap, révélant une saisonnalité de la consommation électrique avec un pic en automne.
+\end{itemize}
+
+Les perspectives d'amélioration de ce système incluent :
+
+\begin{itemize}
+    \item L'extension du périmètre géographique à l'ensemble des agences de la SRM-RSK.
+    \item L'intégration de modèles de Deep Learning (LSTM, Transformer) pour la modélisation des séries temporelles.
+    \item Le déploiement d'un système de re-entraînement automatique (\textit{continuous learning}) avec détection de drift des données.
+    \item L'amélioration de l'approche récursive de prévision pour les horizons à long terme.
+    \item L'installation de cmdstan pour permettre l'évaluation du modèle Prophet.
+    \item L'intégration de données supplémentaires (tarification dynamique, événements spéciaux, données socio-économiques).
+\end{itemize}
+
+Ce système intelligent constitue un véritable outil d'aide à la décision permettant à la SRM d'optimiser la planification énergétique, d'améliorer la gestion de son réseau électrique et de renforcer la qualité des services offerts à ses usagers.
+
+%=========================================================
+% Bibliographie
+%=========================================================
+\cleardoublepage
+\phantomsection
+\chapter*{Bibliographie}
+\addcontentsline{toc}{chapter}{Bibliographie}
+
+\begin{enumerate}
+    \item Chen, T. \& Guestrin, C. (2016). XGBoost: A Scalable Tree Boosting System. \textit{Proceedings of the 22nd ACM SIGKDD}, 785--794.
+    \item Ke, G., Meng, Q., Finley, T. et al. (2017). LightGBM: A Highly Efficient Gradient Boosting Decision Tree. \textit{NeurIPS}, 3146--3154.
+    \item Taylor, S.J. \& Letham, B. (2018). Forecasting at Scale. \textit{The American Statistician}, 72(1), 37--45.
+    \item Liu, F.T., Ting, K.M. \& Zhou, Z.H. (2008). Isolation Forest. \textit{ICDM}, 413--422.
+    \item Breunig, M.M., Kriegel, H.P., Ng, R.T. \& Sander, J. (2000). LOF: Identifying Density-Based Local Outliers. \textit{ACM SIGMOD}, 93--104.
+    \item Lundberg, S.M. \& Lee, S.I. (2017). A Unified Approach to Interpreting Model Predictions. \textit{NeurIPS}, 4765--4774.
+    \item Ribeiro, M.T., Singh, S. \& Guestrin, C. (2016). « Why Should I Trust You? » Explaining the Predictions of Any Classifier. \textit{KDD}, 1135--1144.
+    \item Hyndman, R.J. \& Athanasopoulos, G. (2021). \textit{Forecasting: Principles and Practice}, 3rd ed. OTexts.
+    \item Pedregosa, F. et al. (2011). Scikit-learn: Machine Learning in Python. \textit{JMLR}, 12, 2825--2830.
+    \item Prokhorenkova, L., Gusev, G., Vorobev, A. et al. (2018). CatBoost: unbiased boosting with categorical features. \textit{NeurIPS}, 6638--6648.
+\end{enumerate}
+
+%=========================================================
+% Annexes
+%=========================================================
+\appendix
+\chapter{Annexe A : Code source}
+\addcontentsline{toc}{chapter}{Annexe A : Code source}
+
+Le code source complet du projet est disponible dans le notebook Jupyter \texttt{SRM\_RSK\_ML\_Pipeline.ipynb} ainsi que dans les agents du backend FastAPI situés dans le répertoire \texttt{backend/agents/}. Les principaux modules sont :
+
+\begin{itemize}
+    \item \texttt{data\_preparation\_agent.py} : chargement, nettoyage et validation des données
+    \item \texttt{geo\_mapping\_agent.py} : géocodage des adresses via GeoJSON
+    \item \texttt{feature\_engineering\_agent.py} : création des 52 features
+    \item \texttt{forecasting\_agent.py} : entraînement et évaluation des modèles (LR, XGBoost, LightGBM, Prophet)
+    \item \texttt{anomaly\_detection\_agent.py} : détection d'anomalies multivariée (Isolation Forest + LOF)
+    \item \texttt{explainability\_agent.py} : explicabilité des prédictions (SHAP, LIME)
+    \item \texttt{continuous\_learning\_agent.py} : re-entraînement automatique et détection de drift
+\end{itemize}
+
+\chapter{Annexe B : Manuel d'utilisation}
+\addcontentsline{toc}{chapter}{Annexe B : Manuel d'utilisation}
+
+\subsection{Installation}
+
+\begin{enumerate}
+    \item Installer Python 3.11 ou supérieur.
+    \item Installer les dépendances : \texttt{pip install -r backend/requirements.txt}.
+    \item Configurer les variables d'environnement dans le fichier \texttt{.env}.
+    \item Lancer le backend : \texttt{uvicorn backend.main:app --reload --port 8000}.
+    \item Lancer le frontend : \texttt{cd frontend \&\& npm install \&\& npm run dev}.
+\end{enumerate}
+
+\subsection{Exécution du pipeline ML}
+
+Le pipeline ML peut être exécuté de deux manières :
+
+\begin{itemize}
+    \item \textbf{Via le notebook Jupyter} : ouvrir \texttt{SRM\_RSK\_ML\_Pipeline.ipynb} et exécuter toutes les cellules.
+    \item \textbf{Via l'API FastAPI} : envoyer une requête POST à \texttt{/api/pipeline/run}.
+\end{itemize}
+
+\subsection{Sorties générées}
+
+Le pipeline génère les fichiers suivants dans le répertoire \texttt{notebook\_output/} :
+
+\begin{itemize}
+    \item Graphiques : \texttt{eda\_overview.png}, \texttt{timeseries.png}, \texttt{eda\_seasonal.png}, \texttt{acf\_pacf.png}, \texttt{model\_comparison.png}, \texttt{forecast.png}, \texttt{forecast\_all\_models.png}, \texttt{anomalies.png}, \texttt{anomalies\_by\_neighborhood.png}, \texttt{feature\_importance.png}, \texttt{dashboard\_overview.png}, \texttt{dashboard\_clients.png}
+    \item Données : \texttt{forecast\_12months.csv}, \texttt{anomalies\_detected.csv}, \texttt{feature\_importance.json}
+    \item Modèles : \texttt{models/xgboost.pkl}, \texttt{models/lightgbm.pkl}, \texttt{models/linear\_regression.pkl}, \texttt{models/xgboost\_optimized.pkl}
+\end{itemize}
+
+\end{document}

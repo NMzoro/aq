@@ -1,0 +1,4 @@
+{
+  "model": "SARIMA",
+  "chosen_method_final_forecast": "Bottom-up (somme des prévisions client)"
+}

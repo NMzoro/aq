@@ -1,0 +1,102 @@
+[
+  {
+    "feature": "rolling_mean_12",
+    "importance": 0.3917730748653412,
+    "pct": 39.177303314208984
+  },
+  {
+    "feature": "client_mean_historical",
+    "importance": 0.2545311152935028,
+    "pct": 25.453107833862305
+  },
+  {
+    "feature": "coefficient",
+    "importance": 0.0947439968585968,
+    "pct": 9.474398612976074
+  },
+  {
+    "feature": "score_stabilite",
+    "importance": 0.05066624656319618,
+    "pct": 5.066623687744141
+  },
+  {
+    "feature": "rolling_mean_6",
+    "importance": 0.03575576841831207,
+    "pct": 3.5755765438079834
+  },
+  {
+    "feature": "mois_cos",
+    "importance": 0.0141816521063447,
+    "pct": 1.4181649684906006
+  },
+  {
+    "feature": "rolling_std_3",
+    "importance": 0.013875022530555725,
+    "pct": 1.3875020742416382
+  },
+  {
+    "feature": "rolling_mean_3",
+    "importance": 0.013781223446130753,
+    "pct": 1.3781222105026245
+  },
+  {
+    "feature": "jour_annee",
+    "importance": 0.011547318659722805,
+    "pct": 1.1547317504882812
+  },
+  {
+    "feature": "lag_1_consommation",
+    "importance": 0.011467589065432549,
+    "pct": 1.146758794784546
+  },
+  {
+    "feature": "mois",
+    "importance": 0.010242326185107231,
+    "pct": 1.0242325067520142
+  },
+  {
+    "feature": "semaine",
+    "importance": 0.0069819907657802105,
+    "pct": 0.6981989741325378
+  },
+  {
+    "feature": "etp_total",
+    "importance": 0.006840080488473177,
+    "pct": 0.6840079426765442
+  },
+  {
+    "feature": "latitude",
+    "importance": 0.006789899431169033,
+    "pct": 0.678989827632904
+  },
+  {
+    "feature": "tendance_temps",
+    "importance": 0.0060343556106090546,
+    "pct": 0.6034354567527771
+  },
+  {
+    "feature": "type_tarif_encoded",
+    "importance": 0.005986982956528664,
+    "pct": 0.5986981987953186
+  },
+  {
+    "feature": "amplitude_thermique",
+    "importance": 0.0058188666589558125,
+    "pct": 0.5818866491317749
+  },
+  {
+    "feature": "lag_2_consommation",
+    "importance": 0.005400620400905609,
+    "pct": 0.5400620102882385
+  },
+  {
+    "feature": "confort_climatique",
+    "importance": 0.005266672931611538,
+    "pct": 0.5266672372817993
+  },
+  {
+    "feature": "trimestre_cos",
+    "importance": 0.0049590542912483215,
+    "pct": 0.4959053695201874
+  }
+]

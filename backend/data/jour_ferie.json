@@ -1,0 +1,13 @@
+[
+  { "title": "Nouvel An", "date": "1 janv.", "etat": "Civil", "days": "1 jour" },
+  { "title": "Manifeste de l'Indépendance", "date": "11 janv.", "etat": "National", "days": "1 jour" },
+  { "title": "Fête du Travail", "date": "1 mai", "etat": "Civil", "days": "1 jour" },
+  { "title": "Fête du Trône", "date": "30 juil.", "etat": "National", "days": "1 jour" },
+  { "title": "Fête de la Jeunesse", "date": "21 août", "etat": "National", "days": "1 jour" },
+  { "title": "Anniversaire de la Révolution du Roi et du Peuple", "date": "20 août", "etat": "National", "days": "1 jour" },
+  { "title": "Anniversaire de la Marche Verte", "date": "6 nov.", "etat": "National", "days": "1 jour" },
+  { "title": "Fête de l'Indépendance", "date": "18 nov.", "etat": "National", "days": "1 jour" },
+  { "title": "Aid al-Fitr", "date": "31 mars 2025", "etat": "Religieux", "days": "3 jours" },
+  { "title": "Aid al-Adha", "date": "6 juin 2025", "etat": "Religieux", "days": "3 jours" },
+  { "title": "Muharram (Nouvel An Hijri)", "date": "26 juin 2025", "etat": "Religieux", "days": "1 jour" }
+]

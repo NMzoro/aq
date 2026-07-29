@@ -1,0 +1,31 @@
+{
+  "features": [
+    "nb_clients",
+    "temperature_moy_periode",
+    "precipitation_totale",
+    "humidite_moyenne",
+    "jours_pluie",
+    "ramadan",
+    "vacances",
+    "jour_ferie",
+    "mois",
+    "annee",
+    "trimestre",
+    "mois_sin",
+    "mois_cos",
+    "trimestre_sin",
+    "trimestre_cos",
+    "tendance_temps",
+    "lag_1_consommation",
+    "lag_2_consommation",
+    "rolling_mean_3",
+    "rolling_mean_6",
+    "rolling_mean_12",
+    "rolling_std_3",
+    "rolling_cv_3",
+    "trend_last_3",
+    "id_client_mean_historical",
+    "consommation_par_client"
+  ],
+  "best_model": "LightGBM"
+}

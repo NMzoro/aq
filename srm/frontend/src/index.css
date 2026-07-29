@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply font-sans bg-oracle-lightgray text-oracle-text antialiased;
+    font-size: 14px;
+    line-height: 1.42857;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+}
+
+@layer components {
+  .apex-region {
+    @apply bg-white border border-oracle-border shadow-region;
+    border-radius: 3px;
+  }
+  .apex-region-header {
+    @apply px-4 py-2.5 border-b border-oracle-border bg-oracle-lightgray;
+  }
+  .apex-region-title {
+    @apply text-sm font-bold text-oracle-text uppercase tracking-wide;
+  }
+  .apex-btn {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold border transition-colors;
+    border-radius: 3px;
+    min-height: 32px;
+  }
+  .apex-btn-primary {
+    @apply apex-btn bg-apex-600 text-white border-apex-700 hover:bg-apex-700;
+  }
+  .apex-btn-secondary {
+    @apply apex-btn bg-white text-oracle-text border-oracle-border hover:bg-oracle-lightgray;
+  }
+  .apex-btn-danger {
+    @apply apex-btn bg-oracle-red text-white border-oracle-darkred hover:bg-oracle-darkred;
+  }
+  .apex-btn-success {
+    @apply apex-btn bg-oracle-green text-white border-oracle-darkgreen hover:bg-oracle-darkgreen;
+  }
+  .apex-btn-sm {
+    @apply px-3 py-1 text-xs;
+    min-height: 26px;
+  }
+  .apex-input {
+    @apply w-full px-3 py-2 border border-oracle-border text-sm text-oracle-text bg-white focus:outline-none focus:border-apex-600 focus:ring-1 focus:ring-apex-600;
+    border-radius: 3px;
+  }
+  .apex-select {
+    @apply apex-input appearance-none bg-no-repeat bg-right pr-8;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23707070' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-position: right 10px center;
+  }
+  .apex-badge {
+    @apply inline-flex items-center px-2 py-0.5 text-xs font-semibold;
+    border-radius: 3px;
+  }
+  .apex-badge-success {
+    @apply apex-badge bg-green-100 text-green-800 border border-green-200;
+  }
+  .apex-badge-danger {
+    @apply apex-badge bg-red-100 text-red-800 border border-red-200;
+  }
+  .apex-badge-warning {
+    @apply apex-badge bg-amber-100 text-amber-800 border border-amber-200;
+  }
+  .apex-badge-info {
+    @apply apex-badge bg-blue-100 text-blue-800 border border-blue-200;
+  }
+  .apex-badge-neutral {
+    @apply apex-badge bg-gray-100 text-gray-700 border border-gray-200;
+  }
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #f1f1f1; }
+::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 0; }
+::-webkit-scrollbar-thumb:hover { background: #a1a1a1; }
+
+.leaflet-container { height: 100%; width: 100%; border-radius: 0; }
+
+.apex-table {
+  @apply w-full text-sm;
+}
+.apex-table thead th {
+  @apply bg-oracle-lightgray text-oracle-muted font-bold text-xs uppercase tracking-wider text-left px-4 py-2 border-b-2 border-oracle-border sticky top-0;
+}
+.apex-table tbody td {
+  @apply px-4 py-2 border-b border-gray-200 text-oracle-text;
+}
+.apex-table tbody tr:hover {
+  @apply bg-blue-50;
+}
+.apex-table tbody tr:nth-child(even) {
+  @apply bg-gray-50;
+}
+.apex-table tbody tr:nth-child(even):hover {
+  @apply bg-blue-50;
+}
+
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(100%); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.animate-slide-in {
+  animation: slide-in 0.3s ease-out;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+.animate-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.apex-card-stat {
+  @apply apex-region p-4 relative overflow-hidden;
+}
+.apex-card-stat .stat-accent {
+  @apply absolute top-0 left-0 w-1 h-full;
+}

@@ -1,0 +1,1017 @@
+================================================================================
+     ANALYSE COMPLÈTE DU PROJET SRM-RSK - SYSTÈME D'INTELLIGENCE ÉNERGÉTIQUE
+                    Identification des algorithmes de Machine Learning
+================================================================================
+
+Projet : SRM-RSK (Société Régionale Multiservices - Kénitra, Maroc)
+Objectif : Prédiction et forecast de la consommation électrique, détection
+           d'anomalies, et génération d'insights via IA
+Stack technique : Python/FastAPI (backend) + React/Vite (frontend)
+Base de données : SQLite (7 tables)
+Données :/domestique_consommations.csv (consommation électrique clients)
+
+================================================================================
+                    PARTIE 1 : ALGORITHMES DE MACHINE LEARNING
+================================================================================
+
+--------------------------------------------------------------------------------
+1.1  XGBOOST REGRESSOR (eXtreme Gradient Boosting)
+--------------------------------------------------------------------------------
+
+Fichier     : backend/agents/forecasting_agent.py:155-157
+             backend/agents/feature_importance_agent.py:277-285
+Type        : Régression supervisée (Gradient Boosting)
+Statut      : MODÈLE ACTUEL MEILLEUR (version 45, MAE=1.27)
+Hyperparamètres :
+    - n_estimators=200
+    - max_depth=6
+    - reg_lambda=1.0 (régularisation L2)
+    - learning_rate=0.05
+    - subsample=0.8
+    - verbosity=0
+
+FONCTIONNEMENT :
+  XGBoost est un algorithme de boosting basé sur les arbres de décision. Il
+  construit séquentiellement des arbres où chaque arbre corrige les erreurs
+  du précédent. La fonction objectif combine une perte de perte (loss) et un
+  terme de régularisation pour éviter le surapprentissage. Chaque arbre
+  prédit un gradient (la direction d'amélioration) de la fonction de perte.
+
+  1. Initialise une prédiction constante (ex: la moyenne de y)
+  2. Calcule les résidus (gradient de la fonction de perte)
+  3. Construit un arbre de décision pour prédire ces résidus
+  4. Ajoute la prédiction de l'arbre (multipliée par un learning rate)
+  5. Répète les étapes 2-4 pour n_estimators itérations
+
+  Le paramètre max_depth=6 limite la profondeur de chaque arbre pour
+  contrôler la complexité. Le subsample=0.8 introduit du stochastic
+  boosting (chaque arbre n'utilise que 80% des données aléatoirement).
+
+POURQUOI CHOISI :
+  - Performances supérieures sur des données tabulaires (MAE=256, R2=0.9991)
+  - Gestion native des données manquantes (NaN)
+  - Régularisation intégrée (L1/L2) pour éviter le surapprentissage
+  - Feature importance intégrée pour l'interprétabilité
+  - Vitesse d'entraînement et d'inférence rapide
+  - Historiquement le meilleur modèle dans 45 versions d'entraînement
+
+ROLE DANS LE PROJET :
+  - Modèle principal de prédiction de consommation (global + par client)
+  - Utilisé pour le feature importance (feature_importance_agent)
+  - Modèle de référence pour la sélection automatique (model_selection_agent)
+
+METRIQUES (meilleure performance historique v16-18) :
+    MAE  = 256.75    (erreur absolue moyenne)
+    RMSE = 288.23    (erreur quadratique moyenne)
+    MAPE = 0.251%    (erreur en pourcentage)
+    R2   = 0.9991    (coefficient de détermination)
+
+--------------------------------------------------------------------------------
+1.2  LIGHTGBM REGRESSOR (Light Gradient Boosting Machine)
+--------------------------------------------------------------------------------
+
+Fichier     : backend/agents/forecasting_agent.py:159-161
+Type        : Régression supervisée (Gradient Boosting)
+Statut      : ACTIF (second choix)
+Hyperparamètres :
+    - n_estimators=200
+    - num_leaves=31
+    - reg_lambda=1.0
+    - learning_rate=0.05
+    - subsample=0.8
+    - verbose=-1
+
+FONCTIONNEMENT :
+  LightGBM est un framework de gradient boosting qui utilise des techniques
+  d'accélération pour entraîner des modèles de grande dimension :
+
+  - Leaf-wise growth (croissance par feuille) : au lieu de croître
+    niveau par niveau (comme XGBoost), LightGBM choisit la feuille avec
+    la plus grande réduction de perte. Plus efficace mais peut être
+    déséquilibré.
+
+  - Histogram-based splitting : les valeurs continues sont discrétisées
+    en histogrammes, réduisant le nombre de splits à évaluer de O(n) à
+    O(bins), où bins est typiquement 255.
+
+  - Gradient-based One-Side Sampling (GOSS) : échantillonne les exemples
+    avec de grands gradients et sous-échantillonne ceux avec de petits
+    gradients, pour une convergence plus rapide.
+
+  - Exclusive Feature Bundling (EFB) : regroupe les features mutuellement
+    exclusives (sparse) pour réduire la dimensionalité.
+
+  Le paramètre num_leaves=31 contrôle la complexité de chaque arbre
+  (contrôle équivalent à max_depth dans XGBoost, mais plus flexible).
+
+POURQUOI CHOISI :
+  - Entraînement 2-10x plus rapide que XGBoost
+  - Meilleure performance sur les grands jeux de données
+  - Gestion native des variables catégorielles
+  - Moins de consommation mémoire
+  - Alternative robuste quand XGBoost n'est pas optimal
+
+ROLE DANS LE PROJET :
+  - Modèle alternatif dans la compétition multi-modèles
+  - Recommandé par model_selection_agent pour les clients avec < 12 relevés
+  - Utilisé dans l'ensemble potentiel (EnsembleForecaster)
+
+METRIQUES (historique) :
+    MAE  = 8272.51    (surperformé par XGBoost)
+    R2   = -0.0615
+
+--------------------------------------------------------------------------------
+1.3  FACEBOOK PROPHET
+--------------------------------------------------------------------------------
+
+Fichier     : backend/agents/forecasting_agent.py:7,120-141
+Type        : Modèle de séries temporelles (décomposition)
+Statut      : ACTIF (troisième choix)
+Hyperparamètres :
+    - yearly_seasonality=True
+    - weekly_seasonality=False
+    - daily_seasonality=False
+
+FONCTIONNEMENT :
+  Prophet est un modèle additif qui décompose une série temporelle en
+  composantes :
+
+  y(t) = g(t) + s(t) + h(t) + e(t)
+
+  où :
+    - g(t) = tendance (growth) : fonction logistique ou linéaire qui
+      modélise la trajectoire de long terme
+    - s(t) = saisonnalité : représentée par une série de Fourier
+      (composantes sin/cos à différentes fréquences)
+    - h(t) = effets de vacances/événements : jours spéciaux avec
+      une fenêtre paramétrable avant/après
+    - e(t) = bruit : erreur non structurée
+
+  L'ajustement se fait par MAP (Maximum A Posteriori) plutôt que par
+  Maximum Likelihood, ce qui rend le modèle robuste aux données manquantes
+  et aux changements de tendance.
+
+  Prophet est particulièrement conçu pour :
+  - Séries temporelles avec saisonnalité annuelle forte
+  - Données avec des jours fériés et événements spéciaux
+  - Périodes avec des changements de tendance (changepoints)
+
+POURQUOI CHOISI :
+  - Gestion native des jours fériés (Ramadan, fêtes marocaines)
+  - Saisonnalité annuelle automatique (idéal pour la consommation)
+  - Robuste aux données manquantes et aux outliers
+  - Interprétabilité via la décomposition en composantes
+  - Historiquement: MAE=2612, R2=0.9183 (3ème meilleur)
+
+ROLE DANS LE PROJET :
+  - Modèle de séries temporelles pur pour les prévisions globales
+  - Capture les patterns saisonniers annuels de consommation
+  - Alternative quand les features temporelles suffisent
+
+METRIQUES :
+    MAE  = 2612.49
+    RMSE = 2702.02
+    MAPE = 2.6275%
+    R2   = 0.9183
+
+--------------------------------------------------------------------------------
+1.4  RANDOM FOREST REGRESSOR
+--------------------------------------------------------------------------------
+
+Fichier     : backend/agents/forecasting_agent.py:163-164
+Type        : Régression supervisée (Bagging)
+Statut      : ACTIF
+Hyperparamètres :
+    - n_estimators=200
+    - max_depth=10
+    - random_state=42
+    - n_jobs=-1
+
+FONCTIONNEMENT :
+  Random Forest construit un ensemble d'arbres de décision indépendants
+  et agrège leurs prédictions :
+
+  1. Échantillonnage Bootstrap : pour chaque arbre, échantillonner
+     aléatoirement (avec remise) n échantillons parmi les données
+  2. Construction d'un arbre de décision sur ce bootstrap
+  3. À chaque nœud, ne considérer que sqrt(p) features aléatoires
+     (où p = nombre total de features) pour la sélection du split
+  4. Répéter pour n_estimators arbres
+  5. Prédiction = moyenne de tous les arbres
+
+  Le bagging réduit la variance du modèle (contrairement au boosting
+  qui réduit le biais). La sélection aléatoire de features à chaque
+  nœud décorrèle les arbres entre eux, améliorant la généralisation.
+
+  max_depth=10 limite la profondeur pour éviter le surapprentissage.
+
+POURQUOI CHOISI :
+  - Modèle robuste et peu sensible aux hyperparamètres
+  - Moins de risque de surapprentissage que les modèles en série
+  - Parallélisation naturelle (n_jobs=-1)
+  - Bonne baseline pour évaluation comparative
+  - Feature importance par impureté intégrée
+
+ROLE DANS LE PROJET :
+  - Modèle concurrent dans la compétition multi-modèles
+  - Utile pour la stabilisation des prédictions (faible variance)
+  - Historiquement: MAE=5336, R2=0.6679
+
+METRIQUES :
+    MAE  = 5336.20
+    RMSE = 5449.46
+    MAPE = 5.4033%
+    R2   = 0.6679
+
+--------------------------------------------------------------------------------
+1.5  EXTRA TREES REGRESSOR (Extremely Randomized Trees)
+--------------------------------------------------------------------------------
+
+Fichier     : backend/agents/forecasting_agent.py:166-167
+Type        : Régression supervisée (Bagging extrême)
+Statut      : ACTIF
+Hyperparamètres :
+    - n_estimators=200
+    - max_depth=10
+    - random_state=42
+    - n_jobs=-1
+
+FONCTIONNEMENT :
+  ExtraTrees (ou Extremely Randomized Trees) est une variante du Random
+  Forest avec uneRandomisation accrue :
+
+  1. Comme Random Forest : échantillonnage bootstrap + sous-ensemble
+     de features
+  2. DIFFÉRENCE : au lieu de chercher le meilleur split parmi les seuils
+     possibles, ExtraTrees tire aléatoirement un seuil pour chaque feature
+     candidate et choisit le meilleur parmi ces seuils aléatoires
+  3. Réduction de la variance grâce à cette randomisation supplémentaire
+
+  Cette randomisation extrême :
+  - Réduit davantage la variance qu'un Random Forest standard
+  - Peut augmenter légèrement le biais
+  - Améliore la généralisation sur des données bruitées
+  - Réduit le temps d'entraînement (pas de recherche de seuils optimaux)
+
+POURQUOI CHOISI :
+  - Variance encore plus faible que Random Forest
+  - Moins de surapprentissage possible
+  - Plus rapide à entraîner (pas de recherche de seuils)
+  - Bon complémentaire aux autres modèles d'ensemble
+
+ROLE DANS LE PROJET :
+  - Modèle concurrent dans la compétition multi-modèles
+  - Historiquement: MAE=4513, R2=0.7556
+
+METRIQUES :
+    MAE  = 4513.12
+    RMSE = 4675.12
+    MAPE = 4.5709%
+    R2   = 0.7556
+
+--------------------------------------------------------------------------------
+1.6  ISOLATION FOREST
+--------------------------------------------------------------------------------
+
+Fichier     : backend/agents/anomaly_detection_agent.py:14-17
+Type        : Détection d'anomalies (non supervisé)
+Statut      : ACTIF
+Hyperparamètres :
+    - contamination=0.05
+    - random_state=42
+    - n_estimators=100
+
+FONCTIONNEMENT :
+  Isolation Forest détecte les anomalies en les "isolant" plutôt qu'en
+  modélisant les données normales :
+
+  1. Construit des arbres de décision aléatoires (Isolation Trees) :
+     - À chaque nœud, sélectionne aléatoirement une feature et un
+       seuil entre min et max de cette feature
+     - Continue de diviser jusqu'à isoler chaque point
+
+  2. Profondeur d'isolation : les anomalies sont isolées plus
+     rapidement (profondeur faible) car elles sont dans des régions
+     de faible densité. Les points normaux nécessitent plus de splits.
+
+  3. Score d'anomalie : calculé en fonction de la profondeur moyenne
+     d'isolation sur tous les arbres. Plus la profondeur est faible,
+     plus le score est élevé (anomalie probable).
+
+  4. contamination=0.05 : paramètre estimant la proportion attendue
+     d'anomalies dans les données (5%).
+
+  Score = 2^(-E(h(x))/c(n)) où :
+    - E(h(x)) = profondeur moyenne d'isolation
+    - c(n) = factor de normalisation (harmonic number)
+
+POURQUOI CHOISI :
+  - Efficace sur les données haute dimension
+  - Pas besoin de labels (non supervisé)
+  - Robuste aux outliers (ne les utilise pas pour la modélisation)
+  - Temps linéaire O(n.log(n))
+  - Bonne performance sur les données de consommation électrique
+
+ROLE DANS LE PROJET :
+  - Premier algorithme de détection d'anomalies (si >= 10 échantillons)
+  - Contribue au score composite d'anomalie
+
+--------------------------------------------------------------------------------
+1.7  LOCAL OUTLIER FACTOR (LOF)
+--------------------------------------------------------------------------------
+
+Fichier     : backend/agents/anomaly_detection_agent.py:19-45
+Type        : Détection d'anomalies (non supervisé, basé densité)
+Statut      : ACTIF
+Hyperparamètres :
+    - contamination=0.05
+    - novelty=False
+    - n_neighbors=min(n_samples-1, max(5, min(20, n_unique)))
+
+FONCTIONNEMENT :
+  LOF mesure le degré de déviation d'un point par rapport à sa densité
+  locale :
+
+  1. Pour chaque point p, trouve ses k plus proches voisins (k-NN)
+
+  2. Calcul de la densité locale (Reachability Density) :
+     rd_k(p) = 1 / (somme des distances d'atteignabilité aux k voisins)
+     L'distance d'atteignabilité de p à o = max(distanche k-NN de o, d(p,o))
+
+  3. Calcul du score LOF :
+     LOF_k(p) = moyenne des (rd_k(q) / rd_k(p)) pour q ∈ k-NN de p)
+     Si LOF ≈ 1 : densité similaire aux voisins (normal)
+     Si LOF >> 1 : densité beaucoup plus faible que les voisins (anomalie)
+
+  4. En mode novelty=False, le score est normalisé : -1 (anomalie) / 1 (normal)
+
+  Gestion spéciale dans le projet :
+  - Jitter subtil ajouté pour éviter les problèmes de doublons
+  - Ajustement dynamique de n_neighbors en fonction du nombre de valeurs
+    uniques
+  - Ignoré si <= 2 valeurs uniques ou < 6 échantillons
+
+POURQUOI CHOISI :
+  - Détecte les anomalies basées sur la densité locale
+  - Fonctionne bien quand les anomalies sont dans les régions de
+    faible densité
+  - Complémentaire à Isolation Forest (approche différente)
+  - Adaptatif à la structure locale des données
+
+ROLE DANS LE PROJET :
+  - Deuxième algorithme de détection d'anomalies
+  - Contribue au score composite
+
+--------------------------------------------------------------------------------
+1.8  ONE-CLASS SVM (Support Vector Machine)
+--------------------------------------------------------------------------------
+
+Fichier     : backend/agents/anomaly_detection_agent.py:47-49
+Type        : Détection d'anomalies (non supervisé, frontière de décision)
+Statut      : ACTIF
+Hyperparamètres :
+    - nu=0.05 (fraction attendue d'outliers)
+    - kernel="rbf" (noyau Radial Basis Function)
+    - gamma="auto"
+
+FONCTIONNEMENT :
+  One-Class SVM apprend une frontière de décision autour des données
+  normales en utilisant un noyau RBF :
+
+  1. Mapping dans un espace de haute dimension via le noyau RBF :
+     K(x,y) = exp(-gamma * ||x-y||^2)
+
+  2. Recherche de la séparation maximale :
+     Trouve l'hyperplan qui sépare les points normaux des outliers
+     avec la marge maximale dans l'espace kernel
+
+  3. Le paramètre nu (0.05) contrôle :
+     - La proportion maximale de points acceptés comme outliers
+     - La proportion minimale de support vectors
+
+  4. gamma="auto" = 1/n_features, contrôle la portée de l'influence
+     de chaque échantillon (plus gamma est grand, plus la frontière
+     est non-linéaire)
+
+  5. Les points à l'extérieur de la frontière sont classés comme
+     anomalies (-1)
+
+POURQUOI CHOISI :
+  - Approche géométrique complémentaire aux méthodes basées densité
+  - Efficace quand les données normales forment un cluster compact
+  - Le noyau RBF permet des frontières non-linéaires
+  - Robuste quand le ratio anomalie/normal est faible
+
+ROLE DANS LE PROJET :
+  - Troisième algorithme de détection d'anomalies
+  - Contribue au score composite
+
+--------------------------------------------------------------------------------
+1.9  Z-SCORE (Statistique paramétrique)
+--------------------------------------------------------------------------------
+
+Fichier     : backend/agents/anomaly_detection_agent.py:52-54
+Type        : Détection d'anomalies (statistique paramétrique)
+Statut      : ACTIF
+Hyperparamètres :
+    - threshold=2.5 (seuil d'anomalie)
+
+FONCTIONNEMENT :
+  Le Z-score mesure le nombre d'écarts-types qu'un point dévie de la
+  moyenne :
+
+  Z = |x - μ| / σ
+
+  où :
+    - x = valeur observée
+    - μ = moyenne de la distribution
+    - σ = écart-type de la distribution
+
+  Classification :
+    - |Z| > 2.5 → Anomalie (-1) : la valeur est à plus de 2.5 écarts-types
+    - |Z| <= 2.5 → Normal (1)
+
+  Hypothèse : les données suivent une distribution normale (Gaussienne).
+  Sous cette hypothèse, 99.38% des données sont dans [-2.5, +2.5].
+
+  Implémentation :
+    z = np.abs((values - np.mean(values)) / np.clip(np.std(values), 0.001, None))
+    anomalies = np.where(z > 2.5, -1, 1)
+
+POURQUOI CHOISI :
+  - Méthode simple, rapide et interprétable
+  - Hypothèse raisonnable pour la consommation (distribution approx. normale)
+  - Utile comme baseline rapide
+  - Pas de dépendance aux hyperparamètres complexes
+
+ROLE DANS LE PROJET :
+  - Algorithme statistique complémentaire
+  - Toujours exécuté (pas de condition sur le nombre d'échantillons)
+  - Contribue au score composite
+
+--------------------------------------------------------------------------------
+1.10  IQR (Interquartile Range)
+--------------------------------------------------------------------------------
+
+Fichier     : backend/agents/anomaly_detection_agent.py:56-61
+Type        : Détection d'anomalies (statistique non paramétrique)
+Statut      : ACTIF
+Hyperparamètres :
+    - multiplier=1.5
+
+FONCTIONNEMENT :
+  L'IQR utilise les quartiles pour identifier les outliers :
+
+  1. Calcul des quartiles :
+     Q1 = percentile 25 (premier quartile)
+     Q3 = percentile 75 (troisième quartile)
+
+  2. Calcul de l'IQR :
+     IQR = Q3 - Q1
+
+  3. Délimitation des bornes :
+     borne_inf = Q1 - 1.5 × IQR
+     borne_sup = Q3 + 1.5 × IQR
+
+  4. Classification :
+     - Si x < borne_inf ou x > borne_sup → Anomalie (-1)
+     - Sinon → Normal (1)
+
+  Cette méthode est non paramétrique : elle ne fait aucune hypothèse
+  sur la distribution des données. Le facteur 1.5 est conventionnel
+  (bien établi par Tukey pour la détection d'outliers).
+
+POURQUOI CHOISI :
+  - Aucune hypothèse distributionnelle (très robuste)
+  - Simple à comprendre et à implémenter
+  - Très rapide en calcul
+  - Robuste aux outliers eux-mêmes (les quartiles ne sont pas affectés)
+
+ROLE DANS LE PROJET :
+  - Algorithme statistique complémentaire
+  - Toujours exécuté
+  - Contribue au score composite
+
+--------------------------------------------------------------------------------
+1.11  LSTM (Long Short-Term Memory) - Historique
+--------------------------------------------------------------------------------
+
+Fichier     : Historique d'entraînement (training_history.json)
+Type        : Réseau de neurones récurrent (Deep Learning)
+Statut      : HISTORIQUE (utilisé en version 16-18)
+Architecture : Non visible dans le code actuel (probablement dans un
+              notebook ou code supprimé)
+
+FONCTIONNEMENT :
+  LSTM est une architecture de réseau de neurones récurrent (RNN)
+  spécialement conçue pour les séquences temporelles :
+
+  Architecture d'une cellule LSTM :
+    - Forget Gate : f_t = σ(W_f · [h_{t-1}, x_t] + b_f)
+      Décide quelles informations oublier de la mémoire
+
+    - Input Gate : i_t = σ(W_i · [h_{t-1}, x_t] + b_i)
+      Décide quelles nouvelles informations stocker
+
+    - Cell Update : C̃_t = tanh(W_C · [h_{t-1}, x_t] + b_C)
+      Candidat de mise à jour de la mémoire
+
+    - Output Gate : o_t = σ(W_o · [h_{t-1}, x_t] + b_o)
+      Décide quelles informations sortir
+
+    - Nouvelle mémoire : C_t = f_t * C_{t-1} + i_t * C̃_t
+    - Sortie : h_t = o_t * tanh(C_t)
+
+  Le mécanisme de portes permet au LSTM de capturer des dépendances
+  à long terme (contrairement aux RNN simples souffrant du gradient
+  qui disparaît).
+
+POURQUOI CHOISI :
+  - Capture les dépendances temporelles longues
+  - Architecture adaptée aux séries temporelles
+  - Mécanisme de mémoire pour les patterns saisonniers
+
+METRIQUES (historique) :
+    MAE  = 389.21
+    RMSE = 420.93
+    MAPE = 0.3852%
+    R2   = 0.998
+
+--------------------------------------------------------------------------------
+1.12  GRU (Gated Recurrent Unit) - Historique
+--------------------------------------------------------------------------------
+
+Fichier     : Historique d'entraînement (training_history.json)
+Type        : Réseau de neurones récurrent (Deep Learning)
+Statut      : HISTORIQUE (utilisé en version 16-18)
+
+FONCTIONNEMENT :
+  GRU est une variante simplifiée du LSTM avec moins de paramètres :
+
+  Architecture d'une cellule GRU :
+    - Update Gate : z_t = σ(W_z · [h_{t-1}, x_t])
+      Combine les fonctions forget et input du LSTM
+
+    - Reset Gate : r_t = σ(W_r · [h_{t-1}, x_t])
+      Contrôle la quantité d'information passée à considérer
+
+    - Candidate : h̃_t = tanh(W · [r_t * h_{t-1}, x_t])
+
+    - Sortie : h_t = (1 - z_t) * h_{t-1} + z_t * h̃_t
+
+  Comparaison LSTM vs GRU :
+    - GRU a 2 portes (vs 3 pour LSTM) → moins de paramètres
+    - GRU combine input/forget en une seule update gate
+    - GRU est plus rapide à entraîner
+    - Performances souvent comparables à LSTM
+
+METRIQUES (historique) :
+    MAE  = 315.49
+    RMSE = 334.99
+    MAPE = 0.3219%
+    R2   = 0.9987
+
+  Note : GRU avait de meilleures performances que LSTM dans l'historique
+
+--------------------------------------------------------------------------------
+1.13  CATBOOST - Historique
+--------------------------------------------------------------------------------
+
+Fichier     : backend/catboost_info/ (artefacts d'entraînement visibles)
+Type        : Gradient Boosting (régression)
+Statut      : HISTORIQUE (plus dans le code actuel, mais artefacts présents)
+Historique  : training_history.json v16
+
+METRIQUES :
+    MAE  = 3831.51
+    RMSE = 4562.94
+    MAPE = 4.0217%
+    R2   = 0.7671
+
+FONCTIONNEMENT :
+  CatBoost (Categorical Boosting) est un algorithme de boosting
+  spécialisé dans le traitement natif des variables catégorielles :
+
+  - Ordered Boosting : corrige le biais de fuite de données (target
+    leakage) en ordonnant les données d'entraînement
+  - Ordered Target Statistics : encodage cible des catégories avec
+    un mécanisme d'ordre pour éviter le surapprentissage
+  - Symmetric Trees : tous les nœuds d'un même niveau utilisent le
+    même critère de split (plusieurs splits candidates)
+  - Native catégorielles : pas besoin d'encoding one-hot ou label
+
+--------------------------------------------------------------------------------
+1.14  ENSEMBLE FORECASTER (Méta-modèle)
+--------------------------------------------------------------------------------
+
+Fichier     : backend/models/ml_models.py:8-22
+Type        : Méta-modèle (Ensemble Learning)
+Statut      : DÉFINI mais pas activement utilisé dans le pipeline
+
+FONCTIONNEMENT :
+  L'EnsembleForecaster combine les prédictions de plusieurs modèles
+  par moyenne pondérée :
+
+  y_pred = Σ(w_i × model_i(X)) / Σ(w_i)
+
+  - weights : pondérations pour chaque modèle (défaut: égales)
+  - fit() : entraîne chaque modèle indépendamment
+  - predict() : calcule la moyenne pondérée des prédictions
+
+  Ce méta-modèle suit le principe du "Wisdom of Crowds" : la
+  combinaison de plusieurs modèles est souvent plus robuste que
+  le meilleur modèle individuel.
+
+--------------------------------------------------------------------------------
+1.15  SEASONAL NAIVE FORECASTER (Baseline)
+--------------------------------------------------------------------------------
+
+Fichier     : backend/models/ml_models.py:25-40
+Type        : Modèle naïf saisonnier (baseline)
+Statut      : DÉFINI pour benchmark
+
+FONCTIONNEMENT :
+  Le modèle naïf saisonnier répète les valeurs de la dernière saison
+  complète :
+
+  - Si la série a au moins season_period (12) points :
+      prédictions = répétition cyclique de la dernière saison
+  - Sinon :
+      prédictions = moyenne de toute la série
+
+  C'est la baseline minimale : tout modèle "intelligent" devrait
+  surpasser ce modèle. Il sert de référence pour évaluer si les
+  modèles ML apportent de la valeur ajoutée.
+
+================================================================================
+                    PARTIE 2 : PIPELINE GLOBAL ML
+================================================================================
+
+Le pipeline complet est orchestré par backend/pipelines/main_pipeline.py
+et se décompose en 14 étapes :
+
+ETAPES DU PIPELINE :
+---------------------------------------------------------------------------
+
+ETAPES 1-3 : PRÉTRAITEMENT DES DONNÉES
+  Agent : DataPreparationAgent (data_preparation_agent.py)
+
+  1. Chargement CSV :
+     - Lecture du fichier domestique_consommations.csv via pandas
+     - Vérification de la structure et du format
+
+  2. Nettoyage (clean_data) :
+     - Normalisation des noms de colonnes (snake_case)
+     - Conversion des types (dates en datetime, numériques en float)
+     - Calcul de la consommation : (index_courant - index_precedent) × coefficient
+     - Nettoyage des types de tarif (6 catégories valides)
+     - Gestion des valeurs aberrantes (clip du coefficient à 1 minimum)
+
+  3. Gestion des valeurs manquantes :
+     - Textes : remplacement par "NON_RENSEIGNE"
+     - Adresses : remplacement par "ADRESSE_INCONNUE"
+
+  4. Déduplication :
+     - Suppression des doublons (id_client + date)
+
+  5. Validation :
+     - Rapport qualité : lignes valides/invalides, distributions
+     - Seuil d'alerte : > 50% de lignes invalides = données faibles
+
+ETAPES 2-3 : GÉOCODAGE ET ATTRIBUTION DES QUARTIERS
+  Agent : GeoMappingAgent
+
+  - Géocodage des adresses clients
+  - Attribution aux quartiers via le GeoJSON (geodata.json)
+  - Calcul des coordonnées latitude/longitude
+  - Mise à jour de la table clients
+
+ETAPES 4-5 : ENRICHISSEMENT + FEATURE ENGINEERING
+  Agent : FeatureEngineeringAgent (feature_engineering_agent.py)
+
+  a) Features Temporelles (17 features) :
+     - mois, annee, trimestre, semaine, jour_semaine
+     - week_end, saison, jour_annee, jour_mois
+     - est_debut_mois, est_fin_mois
+     - Encodage cyclique : mois_sin/cos, trimestre_sin/cos,
+       jour_semaine_sin/cos
+     - tendance_temps (index temporel)
+
+  b) Features Externes (15+ features) :
+     - Jour férié (jours_ferie.json, calendrier marocain)
+     - Ramadan (API Aladhan, 2023-2027)
+     - Vacances (juillet, août, décembre, janvier)
+     - Météo : température min/max/moy, humidité, précipitations,
+       vent, ETP (service Open-Meteo)
+     - Features dérivées : stress_thermique, confort_climatique,
+       consommation_par_jour_chaud
+
+  c) Features Comportementales (25+ features) :
+     - Consommation journalière, mensuelle, annuelle estimée
+     - Variation de consommation, ratio de variation
+     - Moyennes mobiles (3, 6, 12 mois)
+     - Écarts aux moyennes mobiles
+     - Croissance de consommation (%)
+     - Écart-type et coefficient de variation
+     - Consommation saisonnière (hiver/été/printemps/automne)
+     - Consommation weekend/férié/ramadan
+
+  d) Features Tarifaires (5 features) :
+     - type_tarif_encoded (0-5)
+     - has_high_coefficient
+     - coefficient_log (log1p)
+     - consommation_reelle, consommation_sans_coeff
+
+  e) Features de Risque (12+ features) :
+     - score_stabilite, score_variation
+     - consommation_relative_ville, consommation_relative_quartier
+     - percentile_consommation
+     - indice_croissance (sur 12 mois)
+     - indice_risque (composite pondéré)
+     - z_score_consommation
+     - consommation_extreme (|Z| > 2)
+
+  f) Features d'Interaction (5 features) :
+     - temp_x_ramadan, temp_x_vacances
+     - mois_x_consommation_mobile3
+     - precipitation_x_consommation
+     - score_risque_x_variation
+
+  TOTAL : ~80 features créées par le Feature Engineering Agent
+
+ETAPES 6-7 : ENTRAÎNEMENT ET PRÉDICTION
+  Agent : ForecastingAgent (forecasting_agent.py)
+
+  Phase d'Entraînement :
+  1. Agrégation de la consommation par date (somme globale)
+  2. Pour chaque modèle (5 modèles) :
+     a. Split train/test (80%/20%)
+     b. Création des features temporelles (month_sin/cos, year, trend)
+     c. Entraînement du modèle sur les données d'entraînement
+     d. Évaluation sur le jeu de test (MAE, RMSE, MAPE, R2)
+     e. Génération des prédictions futures (12 mois)
+  3. Sélection du meilleur modèle (min MAE)
+  4. Sauvegarde dans le registre ML (MLModelRegistry)
+
+  Phase de Prédiction :
+  - Prédiction globale : agrégation par date + meilleur modèle
+  - Prédiction par client : série temporelle individuelle + meilleur modèle
+  - Prédiction par quartier : agrégation par quartier + meilleur modèle
+
+ETAPES 8 : SAUVEGARDE DES PRÉVISIONS
+  - Stockage en base (table predictions)
+  - 12 mois de prévisions par client
+
+ETAPES 9 : DÉTECTION DES ANOMALIES
+  Agent : AnomalyDetectionAgent (anomaly_detection_agent.py)
+
+  1. 5 méthodes de détection appliquées séquentiellement :
+     - Isolation Forest (si >= 10 échantillons)
+     - LOF (si >= 10 échantillons, >= 3 valeurs uniques)
+     - One-Class SVM (si >= 10 échantillons)
+     - Z-Score (toujours)
+     - IQR (toujours)
+
+  2. Score composite :
+     - Somme des votes (-1 de chaque méthode = +1 au score)
+     - Score normalisé = somme / nombre de méthodes utilisées
+     - Anomalie si score >= 0.4
+
+  3. Classification de sévérité :
+     - Critique (score >= 0.8)
+     - Élevée (score >= 0.6)
+     - Moyenne (score >= 0.4)
+     - Faible (score < 0.4)
+
+  4. Classification de type :
+     - Surconsommation (> 150% de la moyenne)
+     - Sous-consommation (< 30% de la moyenne)
+     - Changement brutal (variation > 2σ entre relevés consécutifs)
+
+  5. Génération de descriptions textuelles
+
+ETAPES 10 : GÉNÉRATION DES RAPPORTS
+  Agent : InsightAgent (insight_agent.py)
+
+  - Appel à l'API Groq (LLaMA 3.3) pour générer :
+    - Rapport exécutif de consommation
+    - Analyse des anomalies
+    - Recommandations actionnables
+  - Mode dégradé sans Groq
+
+ETAPES 11-14 : MISE À JOUR
+  - Statistiques par quartier (neighborhood_stats)
+  - Mise à jour du pipeline_runs
+  - Calcul de la durée totale
+
+================================================================================
+                    PARTIE 3 : SÉLECTION DE MODÈLES
+================================================================================
+
+Le ModelSelectionAgent (model_selection_agent.py) implémente :
+
+1. Évaluation croisée :
+   - Entraînement sur X_train, prédiction sur X_test
+   - Métriques : MAE, RMSE, MAPE, R2, temps d'entraînement
+
+2. Score global pondéré :
+   - Score = ((n - rang_MAE + 1) × 0.4 + (n - rang_R2 + 1) × 0.4
+              + (n - rang_temps + 1) × 0.2) / n × 100
+   - Pondération : MAE 40%, R2 40%, Temps 20%
+
+3. Sélection par client (get_best_for_client) :
+   - < 12 relevés     → LightGBM (plus robuste sur peu de données)
+   - Variabilité > 0.5 → XGBoost (meilleur sur données bruitées)
+   - > 36 relevés      → Prophet (captures bien les patterns longs)
+   - Par défaut        → XGBoost
+
+================================================================================
+                    PARTIE 4 : APPRENTISSAGE CONTINU
+================================================================================
+
+Le ContinuousLearningAgent (continuous_learning_agent.py) gère :
+
+1. Détection de changement de données :
+   - Hash MD5 des métadonnées (nb_lignes, nb_clients, dates, consommation)
+   - Seuil de retraining automatique : 5% de changement
+
+2. Détection de dérive de performance (Drift Detection) :
+   - Comparaison des métriques avec les 5 dernières performances
+   - Seuil de dégradation : 15%
+   - Métriques suivies : MAE, RMSE, MAPE, R2
+   - Sévérité : medium (1 métrique), high (2), critical (3+)
+
+3. Décision automatique de retraining :
+   - Changement significatif des données → retrain
+   - Dérive de performance → retrain
+   - Planning : retrain si > 30 jours depuis le dernier
+
+4. Tracking :
+   - Historique des performances (100 dernières)
+   - Tendance (improving, stable, degrading)
+   - Nombre total de retrains
+
+================================================================================
+                    PARTIE 5 : MONITORING MLOPS
+================================================================================
+
+Le module monitoring.py implémente :
+
+1. ModelMonitor :
+   - Log des prédictions (features, prédiction, valeur réelle)
+   - Historique des erreurs (drift detection)
+   - Seuil : 10000 prédictions max en mémoire
+
+2. PerformanceTracker :
+   - Suivi du temps d'exécution par opération
+   - Historique des 100 dernières mesures
+   - Métriques de latence
+
+================================================================================
+                    PARTIE 6 : INTERPRÉTABILITÉ
+================================================================================
+
+L'ExplainabilityAgent (explainability_agent.py) fournit :
+
+1. Feature Importance native :
+   - Utilise les feature_importances_ des modèles basés arbres
+   - Contribution relative en pourcentage
+
+2. SHAP (SHapley Additive exPlanations) :
+   - TreeExplainer pour les modèles d'arbres
+   - Valeurs de Shapley moyennes absolues
+   - Contribution pour chaque prédiction individuelle
+
+3. LIME (Local Interpretable Model-agnostic Explanations) :
+   - LimeTabularExplainer en mode régression
+   - 5 features les plus influentes pour chaque prédiction
+
+================================================================================
+                    PARTIE 7 : MÉTRIQUES D'ÉVALUATION
+================================================================================
+
+4 métriques principales utilisées :
+
+1. MAE (Mean Absolute Error) :
+   MAE = (1/n) × Σ|y_true - y_pred|
+   - Interprétable : erreur moyaine en unités de consommation
+   - Choisi comme métrique principale de sélection
+
+2. RMSE (Root Mean Squared Error) :
+   RMSE = √((1/n) × Σ(y_true - y_pred)²)
+   - Pénalise davantage les grandes erreurs
+   - Utile pour identifier les erreurs extrêmes
+
+3. MAPE (Mean Absolute Percentage Error) :
+   MAPE = (100/n) × Σ|y_true - y_pred| / |y_true|
+   - Erreur en pourcentage : interprétable par tous
+   - Sensible aux valeurs proches de zéro
+
+4. R2 (Coefficient de Détermination) :
+   R2 = 1 - SS_res / SS_tot
+   - Proportion de la variance expliquée par le modèle
+   - R2 = 1 : prédiction parfaite, R2 = 0 : modèle = moyenne
+   - R2 < 0 : modèle pire que la moyenne
+
+================================================================================
+                    PARTIE 8 : ARCHITECTURE DU CODE
+================================================================================
+
+STRUCTURE DU BACKEND :
+  backend/
+  ├── main.py                    → Point d'entrée FastAPI
+  ├── config/settings.py         → Configuration (pydantic-settings)
+  ├── database/
+  │   ├── database.py            → SQLAlchemy engine + session
+  │   └── models.py              → ORM (Client, Consommation, Prediction,
+  │                                  Anomaly, NeighborhoodStats, PipelineRun,
+  │                                  TrainingVersion)
+  ├── agents/                    → 16 agents spécialisés
+  │   ├── data_preparation_agent → Nettoyage + validation
+  │   ├── geo_mapping_agent      → Géocodage
+  │   ├── feature_engineering    → 80+ features
+  │   ├── forecasting_agent      → 5 modèles ML
+  │   ├── anomaly_detection      → 5 méthodes de détection
+  │   ├── model_selection        → Compétition multi-modèles
+  │   ├── continuous_learning    → Retraining automatique
+  │   ├── explainability         → SHAP, LIME, feature importance
+  │   ├── feature_importance     → Importance par client
+  │   ├── insight_agent          → LLM Groq/LLaMA
+  │   ├── recommendation_agent   → LLM Groq/LLaMA
+  │   ├── dashboard_agent        → KPIs dashboards
+  │   ├── data_quality_agent     → Qualité des données
+  │   ├── notification_agent     → Notifications
+  │   ├── optimization_agent     → Recommandations d'optimisation
+  │   └── weather_service        → API Open-Meteo
+  ├── models/ml_models.py        → EnsembleForecaster, SeasonalNaive
+  ├── pipelines/main_pipeline    → Orchestration 14 étapes
+  ├── services/
+  │   ├── data_service.py        → CRUD base de données
+  │   ├── ml_registry.py         → Registre modèles (joblib)
+  │   └── weather_service.py     → Service météo (350 lignes)
+  ├── utils/
+  │   ├── monitoring.py          → Monitoring MLOps
+  │   ├── helpers.py             → Cache utilities
+  │   ├── security.py            → JWT/bcrypt
+  │   └── rate_limiter.py        → Rate limiting
+  ├── routers/                   → 7 routeurs API (FastAPI)
+  │   ├── auth_router.py         → JWT auth
+  │   ├── dashboard_router.py    → Dashboard stats
+  │   ├── forecast_router.py     → Prévisions
+  │   ├── training_router.py     → Entraînement
+  │   ├── pipeline_router.py     → Pipeline
+  │   ├── admin_router.py        → Administration
+  │   └── agents_router.py       → Endpoints agents IA
+  └── schemas/schemas.py         → Modèles Pydantic
+
+DEPENDANCES ML (requirements.txt) :
+  - scikit-learn==1.5.1   → Random Forest, Extra Trees, Isolation Forest,
+                              LOF, One-Class SVM, métriques
+  - xgboost==2.1.1        → XGBRegressor
+  - lightgbm==4.5.0       → LGBMRegressor
+  - prophet==1.1.6        → Prophet (Facebook)
+  - scipy==1.13.1         → Tests statistiques (Z-score scipy)
+  - joblib==1.4.2         → Sérialisation des modèles
+  - groq==0.9.0           → API LLM (LLaMA 3.3)
+
+================================================================================
+                    PARTIE 9 : RÉSUMÉ DES CHOIX
+================================================================================
+
+ALGORITHME               TYPE                 RÔLE                STATUT
+───────────────────────────────────────────────────────────────────────────────
+XGBoost                  Gradient Boosting    Prédiction principale ACTIF ★
+LightGBM                 Gradient Boosting    Prédiction alternative ACTIF
+Prophet                  Séries temporelles   Prévision saisonnière  ACTIF
+Random Forest            Bagging              Prédiction alternative ACTIF
+Extra Trees              Bagging extrême      Prédiction alternative ACTIF
+Isolation Forest         Anomalies            Détection anomalies   ACTIF
+LOF                      Anomalies            Détection anomalies   ACTIF
+One-Class SVM            Anomalies            Détection anomalies   ACTIF
+Z-Score                  Statistique          Détection anomalies   ACTIF
+IQR                      Statistique          DéTECTION anomalies   ACTIF
+LSTM                     Deep Learning        Prédiction (histor.)  HISTORIQUE
+GRU                      Deep Learning        Prédiction (histor.)  HISTORIQUE
+CatBoost                 Gradient Boosting    Prédiction (histor.)  HISTORIQUE
+Ensemble Forecaster      Méta-modèle         Combinaison modèles   DÉFINI
+Seasonal Naive           Baseline             Benchmark             DÉFINI
+───────────────────────────────────────────────────────────────────────────────
+
+JUSTIFICATION GLOBALE DU CHOIX DES ALGORITHMES :
+  1. Compétition multi-modèles : 5 modèles s'affrontent, le meilleur
+     est sélectionné automatiquement par MAE
+  2. Robustesse : combinaison d'approches différentes (boosting, bagging,
+     séries temporelles, deep learning)
+  3. Détection multi-méthodes : 5 approches complémentaires pour les
+     anomalies (votes majoritaires)
+  4. Adaptabilité : sélection par client selon les caractéristiques
+  5. Maintenabilité : algorithmes bien établis, bonne documentation,
+     large communauté
+
+================================================================================
+                          FIN DE L'ANALYSE
+================================================================================
+
+Généré le : 2026-07-16
+Projet : SRM-RSK - Système d'Intelligence Énergétique
+Localisation : Kénitra, Maroc
